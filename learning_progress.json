@@ -1,0 +1,18 @@
+{
+  "items": {
+    "sec-2-sub-1-item-1": {
+      "checked": true,
+      "status": "mastered",
+      "updatedAt": "2026-09-04T13:39:34.729Z"
+    },
+    "sec-1-sub-1-item-1": {
+      "confidence": 5,
+      "updatedAt": "2026-09-04T13:51:11.656Z"
+    }
+  },
+  "streak": 1,
+  "lastActive": "2026-09-04",
+  "notes": {},
+  "targetDate": null,
+  "updatedAt": "2026-09-04T13:51:11.688Z"
+}

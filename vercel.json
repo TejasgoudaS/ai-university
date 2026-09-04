@@ -1,0 +1,9 @@
+{
+  "version": 2,
+  "buildCommand": "npm run parse && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/checklist", "destination": "/api/checklist.js" },
+    { "source": "/api/progress", "destination": "/api/progress.js" }
+  ]
+}
