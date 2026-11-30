@@ -1,661 +1,632 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { 
-  CheckSquare, 
-  Square, 
-  ChevronDown, 
-  ChevronRight, 
-  Star, 
-  FileText, 
-  Code, 
-  Filter, 
-  CheckCircle,
-  Sparkles,
-  Search,
-  ListFilter,
-  Layers,
-  BookOpen,
+import {
+  ChevronDown,
+  ChevronRight,
+  Star,
+  FileText,
+  CheckCircle2,
   X,
-  Zap,
-  HelpCircle,
-  ArrowRight,
-  Scale,
-  MessageSquare
+  Check,
+  Sparkles,
+  BookOpen,
+  Target,
+  Filter
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
-import { getTopicGuide, getQuickDefinition } from '../data/topic_definitions.js';
 
-export default function TrackerView({ 
-  checklistData, 
-  progressState, 
-  updateItemProgress, 
+const STATUS_OPTIONS = [
+  { value: 'not_started', label: 'Not Started' },
+  { value: 'in_progress', label: 'In Progress' },
+  { value: 'revision_needed', label: 'Revision Needed' },
+  { value: 'mastered', label: 'Mastered' }
+];
+
+const COMPLETION_RULE_CHECKS = [
+  { key: 'explain', label: 'Explain the concept clearly without notes' },
+  { key: 'implement', label: 'Write a small working implementation or script' },
+  { key: 'failures', label: 'Identify common failure modes & edge cases' },
+  { key: 'tradeoffs', label: 'Discuss production trade-offs (latency, cost, reliability)' }
+];
+
+export default function TrackerView({
+  checklistData,
+  progressState,
+  updateItemProgress,
+  toggleSubConcept,
+  updateProgressState,
   bulkUpdateSection,
   searchQuery,
   setSearchQuery,
-  setActiveTab
+  selectedPhaseFilter,
+  setSelectedPhaseFilter
 }) {
-  const [selectedTier, setSelectedTier] = useState('all');
   const [selectedStatus, setSelectedStatus] = useState('all');
-  const [selectedPhase, setSelectedPhase] = useState('all');
-  const [expandedSections, setExpandedSections] = useState({ 'sec-1': true, 'sec-2': true, 'sec-29': true, 'sec-41': true });
-  const [activeSidebarSec, setActiveSidebarSec] = useState('sec-1');
-  const [detailItemModal, setDetailItemModal] = useState(null);
+  const [collapsedPhases, setCollapsedPhases] = useState({});
+  const [activeTopicModal, setActiveTopicModal] = useState(null);
 
-  const itemsState = (progressState && progressState.items) ? progressState.items : {};
+  const itemsState = progressState.items || {};
+  const subConceptsState = progressState.subConcepts || {};
+  const notesState = progressState.notes || {};
 
-  const toggleSection = (secId) => {
-    setExpandedSections(prev => ({ ...prev, [secId]: !prev[secId] }));
+  const sections = checklistData?.sections || [];
+
+  const togglePhaseCollapse = (secId) => {
+    setCollapsedPhases(prev => ({ ...prev, [secId]: !prev[secId] }));
   };
 
-  const expandAll = () => {
-    const all = {};
-    if (checklistData && checklistData.sections) {
-      checklistData.sections.forEach(s => { all[s.id] = true; });
-    }
-    setExpandedSections(all);
-  };
-
+  const expandAll = () => setCollapsedPhases({});
   const collapseAll = () => {
-    setExpandedSections({});
+    const next = {};
+    sections.forEach(s => { next[s.id] = true; });
+    setCollapsedPhases(next);
   };
 
-  const scrollToSection = (secId) => {
-    setActiveSidebarSec(secId);
-    setExpandedSections(prev => ({ ...prev, [secId]: true }));
-    const el = document.getElementById(secId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollToPhase = (secId) => {
+    setSelectedPhaseFilter('all');
+    setCollapsedPhases(prev => ({ ...prev, [secId]: false }));
+    setTimeout(() => {
+      const el = document.getElementById(secId);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
+
+  const handleStatusChange = (topicId, newStatus) => {
+    updateItemProgress(topicId, {
+      status: newStatus,
+      checked: newStatus === 'mastered',
+      confidence: newStatus === 'mastered' ? 5 : itemsState[topicId]?.confidence || 0,
+      updatedAt: new Date().toISOString()
+    });
+
+    if (newStatus === 'mastered') {
+      confetti({ particleCount: 28, spread: 55, origin: { y: 0.72 } });
     }
+  };
+
+  const handleConfidenceChange = (topicId, stars) => {
+    updateItemProgress(topicId, {
+      confidence: stars,
+      updatedAt: new Date().toISOString()
+    });
+  };
+
+  const handleRuleCheck = (topicId, ruleKey) => {
+    const existing = itemsState[topicId] || {};
+    const existingRules = existing.ruleChecks || {};
+    updateItemProgress(topicId, {
+      ruleChecks: {
+        ...existingRules,
+        [ruleKey]: !existingRules[ruleKey]
+      }
+    });
+  };
+
+  const handleNoteChange = (topicId, text) => {
+    updateProgressState(prev => ({
+      ...prev,
+      notes: {
+        ...(prev.notes || {}),
+        [topicId]: text
+      }
+    }));
   };
 
   const filteredSections = useMemo(() => {
-    if (!checklistData || !checklistData.sections) return [];
+    const q = (searchQuery || '').toLowerCase().trim();
 
-    return checklistData.sections.filter(sec => {
-      if (selectedTier !== 'all' && sec.tier !== selectedTier) return false;
-      if (selectedPhase !== 'all' && sec.phase !== parseInt(selectedPhase, 10)) return false;
-
-      const query = (searchQuery || '').toLowerCase().trim();
-
-      const itemMatches = (it) => {
-        if (!it) return false;
-        const titleMatch = !query || (it.title && it.title.toLowerCase().includes(query)) || (sec.title && sec.title.toLowerCase().includes(query));
-        const itemState = itemsState[it.id] || {};
-        const status = itemState.status || (itemState.checked ? 'mastered' : 'not_started');
-        const statusMatch = selectedStatus === 'all' || status === selectedStatus;
-        return titleMatch && statusMatch;
-      };
-
-      let hasMatchingItem = (sec.items || []).some(itemMatches);
-      (sec.subsections || []).forEach(sub => {
-        if ((sub.items || []).some(itemMatches)) hasMatchingItem = true;
-        (sub.content || []).forEach(c => {
-          if (c.items && c.items.some(itemMatches)) hasMatchingItem = true;
+    return sections
+      .filter(sec => selectedPhaseFilter === 'all' || String(sec.phase) === String(selectedPhaseFilter))
+      .map(sec => {
+        const filteredItems = (sec.items || []).filter(it => {
+          const s = itemsState[it.id] || {};
+          const status = s.status || (s.checked ? 'mastered' : 'not_started');
+          const statusMatch = selectedStatus === 'all' || status === selectedStatus;
+          const queryMatch =
+            !q ||
+            it.title.toLowerCase().includes(q) ||
+            it.description.toLowerCase().includes(q) ||
+            sec.fullTitle.toLowerCase().includes(q);
+          return statusMatch && queryMatch;
         });
-      });
 
-      return hasMatchingItem;
-    });
-  }, [checklistData, selectedTier, selectedPhase, selectedStatus, searchQuery, itemsState]);
+        return { ...sec, filteredItems };
+      })
+      .filter(sec => sec.filteredItems.length > 0);
+  }, [sections, selectedPhaseFilter, selectedStatus, searchQuery, itemsState]);
 
-  const handleItemToggle = (item, currentStatus, currentChecked) => {
-    if (!item || !item.id) return;
-    const newChecked = !currentChecked;
-    const newStatus = newChecked ? 'mastered' : 'not_started';
-    updateItemProgress(item.id, {
-      checked: newChecked,
-      status: newStatus,
-      updatedAt: new Date().toISOString()
-    });
-
-    if (newChecked) {
-      confetti({
-        particleCount: 25,
-        spread: 50,
-        origin: { y: 0.8 }
-      });
-    }
-  };
-
-  const handleStatusChange = (itemId, newStatus) => {
-    if (!itemId) return;
-    const isChecked = newStatus === 'mastered';
-    updateItemProgress(itemId, {
-      status: newStatus,
-      checked: isChecked,
-      updatedAt: new Date().toISOString()
-    });
-  };
-
-  const handleConfidenceChange = (itemId, rating) => {
-    if (!itemId) return;
-    updateItemProgress(itemId, {
-      confidence: rating,
-      updatedAt: new Date().toISOString()
-    });
-  };
-
-  const handleNoteChange = (itemId, text) => {
-    if (!itemId) return;
-    updateItemProgress(itemId, {
-      note: text,
-      updatedAt: new Date().toISOString()
-    });
-  };
-
-  const modalGuide = detailItemModal && detailItemModal.item ? getTopicGuide(detailItemModal.item.title, detailItemModal.sec.title, detailItemModal.subTitle) : null;
+  const totalMatchingTopics = filteredSections.reduce((acc, s) => acc + s.filteredItems.length, 0);
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      
-      {/* Filter Control Bar */}
-      <div className="glass-panel" style={{ padding: '16px 20px', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between' }}>
-        
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
-          
-          <button 
-            className={`btn ${selectedTier === 'all' && selectedStatus === 'all' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.82rem' }}
-            onClick={() => { setSelectedTier('all'); setSelectedStatus('all'); setSelectedPhase('all'); }}
-          >
-            <ListFilter size={14} /> All Topics
-          </button>
-
-          <button 
-            className={`btn ${selectedTier === 'Golden 20' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.82rem', borderColor: selectedTier === 'Golden 20' ? 'var(--accent-amber)' : 'var(--border-color)' }}
-            onClick={() => setSelectedTier(selectedTier === 'Golden 20' ? 'all' : 'Golden 20')}
-          >
-            🏆 Golden 20
-          </button>
-
-          <button 
-            className={`btn ${selectedTier === 'Tier 1' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.82rem', borderColor: selectedTier === 'Tier 1' ? 'var(--accent-rose)' : 'var(--border-color)' }}
-            onClick={() => setSelectedTier(selectedTier === 'Tier 1' ? 'all' : 'Tier 1')}
-          >
-            🔥 Tier 1: Must Know
-          </button>
-
-          <button 
-            className={`btn ${selectedStatus === 'revision_needed' ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ padding: '6px 14px', fontSize: '0.82rem' }}
-            onClick={() => setSelectedStatus(selectedStatus === 'revision_needed' ? 'all' : 'revision_needed')}
-          >
-            ⚡ Needs Revision
-          </button>
-
-          <select 
-            value={selectedPhase} 
-            onChange={e => setSelectedPhase(e.target.value)}
-            className="input-search"
-            style={{ width: 'auto', padding: '6px 12px', fontSize: '0.82rem' }}
-          >
-            <option value="all">All 9 Phases</option>
-            {checklistData && checklistData.phases && checklistData.phases.map(p => (
-              <option key={p.id} value={p.id}>{p.name}</option>
-            ))}
-          </select>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <button className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={expandAll}>
-            Expand All
-          </button>
-          <button className="btn btn-secondary" style={{ padding: '6px 12px', fontSize: '0.8rem' }} onClick={collapseAll}>
-            Collapse All
-          </button>
-        </div>
-
-      </div>
-
-      {/* Main 2-Column Section */}
-      <div style={{ display: 'flex', gap: '24px', alignItems: 'flex-start' }}>
-        
-        {/* Left Sidebar Navigator */}
-        <div className="glass-panel sidebar-nav" style={{ display: window.innerWidth > 900 ? 'flex' : 'none' }}>
-          <div style={{ paddingBottom: '10px', borderBottom: '1px solid var(--border-color)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem', color: 'var(--accent-cyan)', fontWeight: 700 }}>
-            <Layers size={16} /> Quick Jump Navigator
-          </div>
-
-          {checklistData && (checklistData.sections || []).map(sec => {
-            let secTotal = 0;
-            let secMastered = 0;
-            const calcItems = (arr) => {
-              arr.forEach(it => {
-                secTotal++;
-                const s = itemsState[it.id];
-                if (s && (s.status === 'mastered' || s.checked)) secMastered++;
-              });
-            };
-            calcItems(sec.items || []);
-            (sec.subsections || []).forEach(sub => {
-              calcItems(sub.items || []);
-              (sub.content || []).forEach(c => { if (c.items) calcItems(c.items); });
-            });
-            const percent = secTotal > 0 ? Math.round((secMastered / secTotal) * 100) : 0;
-
-            return (
-              <div 
-                key={sec.id}
-                className={`sidebar-item ${activeSidebarSec === sec.id ? 'active' : ''}`}
-                onClick={() => scrollToSection(sec.id)}
-              >
-                <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '180px' }}>
-                  {sec.num}. {sec.title}
-                </span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 600, color: percent === 100 ? '#34d399' : 'var(--text-dim)' }}>
-                  {percent}%
-                </span>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Right Content Area */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
-          {filteredSections.length === 0 ? (
-            <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
-              No topics found matching current search and filter criteria.
-            </div>
-          ) : (
-            filteredSections.map(sec => {
-              const isExpanded = !!expandedSections[sec.id];
-              
-              let secTotal = 0;
-              let secMastered = 0;
-
-              const calcItems = (arr) => {
-                arr.forEach(it => {
-                  secTotal++;
-                  const s = itemsState[it.id];
-                  if (s && (s.status === 'mastered' || s.checked)) secMastered++;
-                });
-              };
-
-              calcItems(sec.items || []);
-              (sec.subsections || []).forEach(sub => {
-                calcItems(sub.items || []);
-                (sub.content || []).forEach(c => {
-                  if (c.items) calcItems(c.items);
-                });
-              });
-
-              const secPercent = secTotal > 0 ? Math.round((secMastered / secTotal) * 100) : 0;
-
-              return (
-                <div key={sec.id} id={sec.id} className="glass-panel" style={{ overflow: 'hidden' }}>
-                  
-                  {/* Section Header Accordion */}
-                  <div 
-                    style={{ 
-                      padding: '18px 22px', 
-                      display: 'flex', 
-                      alignItems: 'center', 
-                      justifyContent: 'space-between', 
-                      cursor: 'pointer',
-                      background: isExpanded ? 'rgba(255, 255, 255, 0.03)' : 'transparent',
-                      borderBottom: isExpanded ? '1px solid var(--border-color)' : 'none',
-                      userSelect: 'none'
-                    }}
-                    onClick={() => toggleSection(sec.id)}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                      {isExpanded ? <ChevronDown size={22} color="var(--accent-cyan)" /> : <ChevronRight size={22} color="var(--text-muted)" />}
-                      
-                      <span className={`badge ${
-                        sec.tier === 'Golden 20' ? 'badge-golden' :
-                        sec.tier === 'Tier 1' ? 'badge-tier1' :
-                        sec.tier === 'Tier 2' ? 'badge-tier2' : 'badge-tier3'
-                      }`}>
-                        {sec.tier}
-                      </span>
-
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{sec.num}. {sec.title}</h3>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }} onClick={e => e.stopPropagation()}>
-                      <button 
-                        className="btn btn-secondary"
-                        style={{ padding: '5px 12px', fontSize: '0.78rem' }}
-                        title="Mark all items in this section as Mastered"
-                        onClick={() => bulkUpdateSection(sec, 'mastered')}
-                      >
-                        <CheckCircle size={14} color="#34d399" />
-                        Mark Complete
-                      </button>
-
-                      <div style={{ width: '110px', display: 'flex', flexDirection: 'column', gap: '4px', textAlign: 'right' }}>
-                        <span style={{ fontSize: '0.78rem', fontWeight: 700, color: secPercent === 100 ? '#34d399' : 'var(--accent-cyan)' }}>
-                          {secMastered}/{secTotal} ({secPercent}%)
-                        </span>
-                        <div className="progress-track" style={{ height: '5px' }}>
-                          <div className="progress-fill" style={{ width: `${secPercent}%` }} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section Content Body */}
-                  {isExpanded && (
-                    <div style={{ padding: '22px', display: 'flex', flexDirection: 'column', gap: '22px' }}>
-                      
-                      {sec.items && sec.items.length > 0 && (
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '14px' }}>
-                          {sec.items.map(it => renderItemCard(it, sec, itemsState, handleItemToggle, handleStatusChange, handleConfidenceChange, handleNoteChange, setDetailItemModal))}
-                        </div>
-                      )}
-
-                      {sec.subsections && sec.subsections.map(sub => (
-                        <div key={sub.id} style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: 'rgba(0,0,0,0.2)', padding: '18px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(255,255,255,0.05)' }}>
-                          <h4 style={{ fontSize: '0.98rem', color: 'var(--accent-cyan-light)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span>{sub.title}</span>
-                          </h4>
-
-                          {sub.items && sub.items.length > 0 && (
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '12px' }}>
-                              {sub.items.map(it => renderItemCard(it, sec, itemsState, handleItemToggle, handleStatusChange, handleConfidenceChange, handleNoteChange, setDetailItemModal, sub.title))}
-                            </div>
-                          )}
-
-                          {sub.content && sub.content.map(c => (
-                            <div key={c.id || Math.random()} style={{ marginTop: '10px' }}>
-                              {c.title && <h5 style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '8px' }}>{c.title}</h5>}
-                              {c.items && (
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '12px' }}>
-                                  {c.items.map(it => renderItemCard(it, sec, itemsState, handleItemToggle, handleStatusChange, handleConfidenceChange, handleNoteChange, setDetailItemModal, `${sub.title} > ${c.title || ''}`))}
-                                </div>
-                              )}
-                              {c.type === 'code' && (
-                                <pre style={{ marginTop: '10px' }}><code>{c.text}</code></pre>
-                              )}
-                              {c.type === 'text' && (
-                                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: '6px 0' }}>{c.text}</p>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-
-                      {sec.content && sec.content.map((c, idx) => (
-                        <div key={idx}>
-                          {c.type === 'code' && <pre><code>{c.text}</code></pre>}
-                          {c.type === 'text' && <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{c.text}</p>}
-                        </div>
-                      ))}
-
-                    </div>
-                  )}
-
-                </div>
-              );
-            })
+    <div className="animate-fade-in tracker-layout">
+      {/* Left Sticky Phase Navigator */}
+      <aside className="glass-panel sidebar-nav">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--text-muted)' }}>
+            8 Learning Phases
+          </span>
+          {selectedPhaseFilter !== 'all' && (
+            <button
+              onClick={() => setSelectedPhaseFilter('all')}
+              style={{ background: 'none', border: 'none', color: 'var(--accent-cyan)', fontSize: '0.75rem', cursor: 'pointer', fontWeight: 600 }}
+            >
+              Show All
+            </button>
           )}
         </div>
 
-      </div>
+        {sections.map(sec => {
+          const total = sec.items.length;
+          const done = sec.items.filter(it => {
+            const s = itemsState[it.id];
+            return s && (s.status === 'mastered' || s.checked);
+          }).length;
+          const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+          const isActive = String(selectedPhaseFilter) === String(sec.phase);
 
-      {/* Detailed Technical Guide & Revision Modal (React Portal) */}
-      {detailItemModal && detailItemModal.item && detailItemModal.sec && modalGuide && createPortal(
-        <div 
-          style={{
-            position: 'fixed', 
-            top: 0, 
-            left: 0, 
-            width: '100vw', 
-            height: '100vh',
-            background: 'rgba(3, 7, 18, 0.88)', 
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            display: 'flex', 
-            alignItems: 'center', 
-            justifyContent: 'center', 
-            zIndex: 99999, 
-            padding: '20px'
-          }}
-          onClick={() => setDetailItemModal(null)}
-        >
-          <div 
-            style={{ 
-              maxWidth: '740px', 
-              width: '100%', 
-              padding: '32px', 
-              background: '#0d1527', 
-              borderRadius: '20px', 
-              border: '2px solid #06b6d4', 
-              boxShadow: '0 25px 60px rgba(0,0,0,0.9), 0 0 35px rgba(6,182,212,0.4)',
-              display: 'flex', 
-              flexDirection: 'column', 
-              gap: '22px', 
-              position: 'relative',
-              maxHeight: '90vh', 
-              overflowY: 'auto', 
-              color: '#ffffff'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            
-            {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="badge badge-golden">{detailItemModal.sec.tier || 'Tier 1'}</span>
-                <span className="badge" style={{ background: 'rgba(6,182,212,0.25)', color: '#67e8f9', border: '1px solid rgba(6,182,212,0.4)' }}>
-                  Phase {detailItemModal.sec.phase || 1}
+          return (
+            <div
+              key={sec.id}
+              className={`sidebar-item ${isActive ? 'active' : ''}`}
+              onClick={() => scrollToPhase(sec.id)}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {sec.num}. {sec.title}
+                </span>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: done === total ? '#6ee7b7' : 'var(--text-dim)' }}>
+                  {done}/{total}
                 </span>
               </div>
-              <button className="btn-icon" onClick={() => setDetailItemModal(null)} style={{ color: '#94a3b8', background: 'rgba(255,255,255,0.08)' }}>
-                <X size={22} />
+              <div className="progress-track" style={{ height: '4px' }}>
+                <div
+                  className={`progress-fill ${done === total ? 'progress-fill-emerald' : ''}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </aside>
+
+      {/* Main Content */}
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '20px' }}>
+        {/* Filter Toolbar */}
+        <div
+          className="glass-panel"
+          style={{
+            padding: '16px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+            <Filter size={16} color="var(--accent-cyan)" />
+            <select
+              className="select-dark"
+              value={selectedPhaseFilter}
+              onChange={(e) => setSelectedPhaseFilter(e.target.value)}
+            >
+              <option value="all">All 8 Phases</option>
+              {sections.map(s => (
+                <option key={s.id} value={String(s.phase)}>
+                  Phase {s.num}: {s.title}
+                </option>
+              ))}
+            </select>
+
+            <select
+              className="select-dark"
+              value={selectedStatus}
+              onChange={(e) => setSelectedStatus(e.target.value)}
+            >
+              <option value="all">All Statuses</option>
+              {STATUS_OPTIONS.map(opt => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
+
+            <span className="badge badge-cyan">{totalMatchingTopics} topics</span>
+            {searchQuery && (
+              <button className="btn btn-secondary" style={{ padding: '5px 10px', fontSize: '0.76rem' }} onClick={() => setSearchQuery('')}>
+                Clear "{searchQuery}" <X size={13} />
               </button>
-            </div>
-
-            {/* Title */}
-            <div>
-              <div style={{ fontSize: '0.88rem', color: '#38bdf8', fontWeight: 600 }}>
-                {detailItemModal.sec.num || 1}. {detailItemModal.sec.title || 'Section'}
-              </div>
-              <h2 style={{ fontSize: '1.7rem', marginTop: '4px', color: '#ffffff', fontWeight: 700 }}>
-                {detailItemModal.item.title || 'Topic'}
-              </h2>
-            </div>
-
-            {/* 1. Quick Summary */}
-            <div style={{ background: '#131e36', padding: '18px', borderRadius: '14px', border: '1px solid rgba(6, 182, 212, 0.4)' }}>
-              <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#38bdf8', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Zap size={18} color="#06b6d4" /> Quick Summary
-              </div>
-              <p style={{ fontSize: '0.96rem', color: '#f8fafc', lineHeight: 1.6 }}>
-                {modalGuide.summary}
-              </p>
-            </div>
-
-            {/* 2. Detailed Technical Breakdown & How It Works */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: 'rgba(255,255,255,0.03)', padding: '18px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)' }}>
-              <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#a5b4fc', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <BookOpen size={18} color="#818cf8" /> Technical Mechanics & How It Works
-              </div>
-              <p style={{ fontSize: '0.92rem', color: '#cbd5e1', lineHeight: 1.6 }}>
-                {modalGuide.details}
-              </p>
-            </div>
-
-            {/* 3. Architectural Trade-offs */}
-            {modalGuide.tradeoffs && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: 'rgba(245,158,11,0.08)', padding: '18px', borderRadius: '14px', border: '1px solid rgba(245,158,11,0.3)' }}>
-                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#fde047', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Scale size={18} color="#f59e0b" /> Architectural Trade-offs & Considerations
-                </div>
-                <p style={{ fontSize: '0.92rem', color: '#fef08a', lineHeight: 1.6 }}>
-                  {modalGuide.tradeoffs}
-                </p>
-              </div>
             )}
+          </div>
 
-            {/* 4. Senior Interview Q&A */}
-            {modalGuide.interviewQA && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', background: 'rgba(16,185,129,0.08)', padding: '18px', borderRadius: '14px', border: '1px solid rgba(16,185,129,0.3)' }}>
-                <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#6ee7b7', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <MessageSquare size={18} color="#10b981" /> Senior Interview Q&A Highlight
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button className="btn btn-secondary" style={{ padding: '7px 12px', fontSize: '0.8rem' }} onClick={expandAll}>
+              Expand All
+            </button>
+            <button className="btn btn-secondary" style={{ padding: '7px 12px', fontSize: '0.8rem' }} onClick={collapseAll}>
+              Collapse All
+            </button>
+          </div>
+        </div>
+
+        {/* Phase Cards */}
+        {filteredSections.length === 0 ? (
+          <div className="glass-panel" style={{ padding: '48px 24px', textAlign: 'center' }}>
+            <h3 style={{ marginBottom: '8px' }}>No matching topics found</h3>
+            <p style={{ color: 'var(--text-muted)', marginBottom: '16px' }}>
+              Try clearing your search query or switching the phase/status filter.
+            </p>
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedPhaseFilter('all');
+                setSelectedStatus('all');
+              }}
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          filteredSections.map(sec => {
+            const isCollapsed = !!collapsedPhases[sec.id];
+            const total = sec.items.length;
+            const mastered = sec.items.filter(it => {
+              const s = itemsState[it.id];
+              return s && (s.status === 'mastered' || s.checked);
+            }).length;
+            const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+            const isPhaseDone = total > 0 && mastered === total;
+
+            return (
+              <section
+                key={sec.id}
+                id={sec.id}
+                className="glass-panel"
+                style={{ overflow: 'hidden', scrollMarginTop: '88px' }}
+              >
+                {/* Phase Header */}
+                <div
+                  style={{
+                    padding: '20px 24px',
+                    background: 'linear-gradient(95deg, rgba(24, 42, 78, 0.85), rgba(16, 36, 54, 0.85))',
+                    borderBottom: '1px solid var(--border-color)'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '14px', flexWrap: 'wrap' }}>
+                    <div
+                      onClick={() => togglePhaseCollapse(sec.id)}
+                      style={{ cursor: 'pointer', display: 'flex', alignItems: 'flex-start', gap: '12px', flex: 1 }}
+                    >
+                      <button className="btn-icon" style={{ marginTop: '2px' }} aria-label="Toggle phase">
+                        {isCollapsed ? <ChevronRight size={20} /> : <ChevronDown size={20} />}
+                      </button>
+                      <div>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--accent-cyan-light)', fontWeight: 600, marginBottom: '3px' }}>
+                          {sec.time}
+                        </div>
+                        <h2 style={{ fontSize: '1.25rem', marginBottom: '6px' }}>{sec.fullTitle}</h2>
+                        <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+                          <strong style={{ color: 'var(--text-main)' }}>Objective:</strong> {sec.goal}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <span className={`badge ${isPhaseDone ? 'badge-emerald' : 'badge-cyan'}`}>
+                        {mastered} / {total} Mastered ({pct}%)
+                      </span>
+                      {!isPhaseDone && (
+                        <button
+                          className="btn btn-emerald"
+                          style={{ padding: '6px 12px', fontSize: '0.78rem' }}
+                          onClick={() => {
+                            bulkUpdateSection(sec, 'mastered');
+                            confetti({ particleCount: 40, spread: 70, origin: { y: 0.65 } });
+                          }}
+                        >
+                          <CheckCircle2 size={14} /> Mark Phase Done
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="progress-track" style={{ marginTop: '14px', height: '7px' }}>
+                    <div
+                      className={`progress-fill ${isPhaseDone ? 'progress-fill-emerald' : ''}`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
                 </div>
-                <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', fontSize: '0.9rem', color: '#e2e8f0', background: 'transparent', border: 'none', padding: 0, margin: 0, lineHeight: 1.5 }}>
-                  {modalGuide.interviewQA}
-                </pre>
+
+                {/* Phase Topics */}
+                {!isCollapsed && (
+                  <div style={{ padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                    {sec.filteredItems.map(topic => {
+                      const state = itemsState[topic.id] || {};
+                      const status = state.status || (state.checked ? 'mastered' : 'not_started');
+                      const confidence = state.confidence || (status === 'mastered' ? 5 : 0);
+                      const hasNote = !!(notesState[topic.id] && notesState[topic.id].trim());
+                      const concepts = topic.concepts || [];
+                      const checkedConceptsCount = concepts.filter((_, idx) => !!subConceptsState[`${topic.id}::${idx}`]).length;
+
+                      return (
+                        <div
+                          key={topic.id}
+                          style={{
+                            padding: '16px 18px',
+                            borderRadius: 'var(--radius-md)',
+                            background: status === 'mastered' ? 'rgba(16, 185, 129, 0.07)' : 'rgba(11, 17, 34, 0.72)',
+                            border: `1px solid ${status === 'mastered' ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-color)'}`,
+                            transition: 'var(--transition)'
+                          }}
+                        >
+                          {/* Topic Top Row */}
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap', marginBottom: '10px' }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', flex: '1 1 320px' }}>
+                              <input
+                                type="checkbox"
+                                checked={status === 'mastered'}
+                                onChange={(e) => handleStatusChange(topic.id, e.target.checked ? 'mastered' : 'not_started')}
+                                style={{
+                                  accentColor: 'var(--accent-emerald)',
+                                  width: '18px',
+                                  height: '18px',
+                                  marginTop: '4px',
+                                  cursor: 'pointer',
+                                  flexShrink: 0
+                                }}
+                              />
+                              <div>
+                                <h3
+                                  style={{
+                                    fontSize: '1.02rem',
+                                    color: status === 'mastered' ? '#6ee7b7' : 'var(--text-main)',
+                                    textDecoration: status === 'mastered' ? 'line-through' : 'none',
+                                    marginBottom: '2px'
+                                  }}
+                                >
+                                  {topic.title}
+                                </h3>
+                                <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>
+                                  {checkedConceptsCount}/{concepts.length} sub-concepts covered
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Controls: Confidence Stars + Status + Deep Dive */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                              {/* 5-Star Confidence */}
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '2px' }} title="Confidence Level (1-5)">
+                                {[1, 2, 3, 4, 5].map(star => (
+                                  <button
+                                    key={star}
+                                    onClick={() => handleConfidenceChange(topic.id, star)}
+                                    style={{
+                                      background: 'none',
+                                      border: 'none',
+                                      cursor: 'pointer',
+                                      padding: '2px',
+                                      display: 'flex'
+                                    }}
+                                  >
+                                    <Star
+                                      size={14}
+                                      color={star <= confidence ? '#fbbf24' : '#475569'}
+                                      fill={star <= confidence ? '#fbbf24' : 'none'}
+                                    />
+                                  </button>
+                                ))}
+                              </div>
+
+                              {/* Status Select */}
+                              <select
+                                className={`status-pill status-${status}`}
+                                value={status}
+                                onChange={(e) => handleStatusChange(topic.id, e.target.value)}
+                              >
+                                {STATUS_OPTIONS.map(opt => (
+                                  <option key={opt.value} value={opt.value} style={{ background: '#0b1122', color: '#f1f5f9' }}>
+                                    {opt.label}
+                                  </option>
+                                ))}
+                              </select>
+
+                              {/* Deep Dive & Notes */}
+                              <button
+                                className="btn btn-secondary"
+                                style={{
+                                  padding: '5px 11px',
+                                  fontSize: '0.76rem',
+                                  borderColor: hasNote ? 'rgba(34, 211, 238, 0.45)' : undefined,
+                                  color: hasNote ? 'var(--accent-cyan-light)' : undefined
+                                }}
+                                onClick={() => setActiveTopicModal(topic)}
+                              >
+                                <FileText size={13} />
+                                {hasNote ? 'Notes & Rule' : 'Deep Dive'}
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Interactive Sub-Concept Chips */}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '7px', paddingLeft: '30px' }}>
+                            {concepts.map((concept, cIdx) => {
+                              const isConceptChecked = !!subConceptsState[`${topic.id}::${cIdx}`];
+                              return (
+                                <button
+                                  key={cIdx}
+                                  type="button"
+                                  className={`concept-chip ${isConceptChecked ? 'checked' : ''}`}
+                                  onClick={() => toggleSubConcept(topic.id, cIdx)}
+                                >
+                                  {isConceptChecked && <Check size={12} />}
+                                  {concept}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                    {/* Phase Deliverable */}
+                    <div className="callout-emerald" style={{ marginTop: '4px' }}>
+                      <strong>Phase Deliverable:</strong> {sec.deliverable}
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })
+        )}
+      </div>
+
+      {/* Topic Deep Dive & Notes Modal */}
+      {activeTopicModal &&
+        createPortal(
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(3, 6, 15, 0.8)',
+              backdropFilter: 'blur(8px)',
+              zIndex: 1000,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: '20px'
+            }}
+            onClick={() => setActiveTopicModal(null)}
+          >
+            <div
+              className="glass-panel animate-fade-in"
+              style={{
+                width: '100%',
+                maxWidth: '720px',
+                maxHeight: '88vh',
+                overflowY: 'auto',
+                padding: '28px',
+                background: 'var(--bg-drawer)',
+                border: '1px solid var(--border-glow)'
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', marginBottom: '16px' }}>
+                <div>
+                  <span className="badge badge-cyan" style={{ marginBottom: '8px' }}>
+                    <BookOpen size={12} /> {activeTopicModal.phaseTitle}
+                  </span>
+                  <h2 style={{ fontSize: '1.45rem' }}>{activeTopicModal.title}</h2>
+                </div>
+                <button className="btn-icon" onClick={() => setActiveTopicModal(null)}>
+                  <X size={20} />
+                </button>
               </div>
-            )}
 
-            {/* Personal Note Editor */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <label style={{ fontSize: '0.88rem', fontWeight: 600, color: '#94a3b8' }}>Personal Notes & Key Takeaways:</label>
-              <textarea
-                style={{ 
-                  minHeight: '100px', fontSize: '0.92rem', resize: 'vertical',
-                  background: '#070d1e', border: '1px solid rgba(255,255,255,0.15)', color: '#ffffff',
-                  padding: '12px 14px', borderRadius: '10px', fontFamily: 'inherit'
-                }}
-                placeholder="Type your personal study notes, definitions, or architectural trade-offs..."
-                value={(itemsState && itemsState[detailItemModal.item.id]?.note) || ''}
-                onChange={(e) => handleNoteChange(detailItemModal.item.id, e.target.value)}
-              />
-            </div>
+              <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', marginBottom: '18px' }}>
+                {activeTopicModal.description}
+              </p>
 
-            {/* Controls */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '14px', borderTop: '1px solid rgba(255,255,255,0.12)' }}>
-              <button 
-                className="btn btn-secondary"
-                onClick={() => {
-                  setDetailItemModal(null);
-                  if (typeof setActiveTab === 'function') setActiveTab('flashcards');
+              {/* Sub-concepts checklist */}
+              <div style={{ marginBottom: '20px' }}>
+                <h4 style={{ fontSize: '0.88rem', color: 'var(--accent-cyan-light)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                  Sub-Concepts to Master
+                </h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {(activeTopicModal.concepts || []).map((concept, idx) => {
+                    const checked = !!subConceptsState[`${activeTopicModal.id}::${idx}`];
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        className={`concept-chip ${checked ? 'checked' : ''}`}
+                        onClick={() => toggleSubConcept(activeTopicModal.id, idx)}
+                      >
+                        {checked && <Check size={12} />}
+                        {concept}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 4-Point Completion Rule */}
+              <div
+                style={{
+                  padding: '16px',
+                  borderRadius: 'var(--radius-md)',
+                  background: 'rgba(16, 185, 129, 0.08)',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                  marginBottom: '20px'
                 }}
               >
-                <BookOpen size={16} color="#06b6d4" /> Quiz in Flashcards
-              </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
+                  <Target size={16} color="var(--accent-emerald)" />
+                  <h4 style={{ fontSize: '0.92rem', color: '#6ee7b7' }}>Completion Rule Self-Check</h4>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                  {COMPLETION_RULE_CHECKS.map(rule => {
+                    const checked = !!(itemsState[activeTopicModal.id]?.ruleChecks?.[rule.key]);
+                    return (
+                      <label
+                        key={rule.key}
+                        style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.86rem', cursor: 'pointer', color: checked ? '#d1fae5' : 'var(--text-muted)' }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => handleRuleCheck(activeTopicModal.id, rule.key)}
+                          style={{ accentColor: 'var(--accent-emerald)', width: '16px', height: '16px' }}
+                        />
+                        {rule.label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
 
-              <button className="btn btn-primary" onClick={() => setDetailItemModal(null)}>Done</button>
+              {/* Personal Engineering Notes */}
+              <div>
+                <h4 style={{ fontSize: '0.88rem', color: 'var(--text-main)', marginBottom: '8px' }}>
+                  Personal Engineering Notes & Code Takeaways
+                </h4>
+                <textarea
+                  rows={5}
+                  value={notesState[activeTopicModal.id] || ''}
+                  onChange={(e) => handleNoteChange(activeTopicModal.id, e.target.value)}
+                  placeholder="Write architecture notes, edge cases, benchmarks, or links to your repo implementations..."
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px',
+                    borderRadius: 'var(--radius-md)',
+                    background: 'rgba(6, 9, 19, 0.9)',
+                    border: '1px solid var(--border-strong)',
+                    color: 'var(--text-main)',
+                    fontFamily: 'var(--font-body)',
+                    fontSize: '0.88rem',
+                    resize: 'vertical',
+                    outline: 'none'
+                  }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
+                <button
+                  className="btn btn-emerald"
+                  onClick={() => {
+                    handleStatusChange(activeTopicModal.id, 'mastered');
+                    setActiveTopicModal(null);
+                  }}
+                >
+                  <Sparkles size={15} /> Mark Topic Mastered
+                </button>
+                <button className="btn btn-secondary" onClick={() => setActiveTopicModal(null)}>
+                  Close
+                </button>
+              </div>
             </div>
-
-          </div>
-        </div>,
-        document.body
-      )}
-
-    </div>
-  );
-}
-
-// Render individual topic item card
-function renderItemCard(item, sec, itemsState, onToggle, onStatusChange, onConfidenceChange, onNoteChange, setDetailModal, subTitle = '') {
-  if (!item || !sec) return null;
-
-  const state = (itemsState && itemsState[item.id]) ? itemsState[item.id] : {};
-  const isChecked = state.checked || state.status === 'mastered';
-  const status = state.status || (isChecked ? 'mastered' : 'not_started');
-  const confidence = state.confidence || 0;
-
-  const quickDef = getQuickDefinition(item.title, sec.title, subTitle);
-
-  return (
-    <div 
-      key={item.id}
-      className="glass-card"
-      style={{ 
-        padding: '14px 16px', 
-        display: 'flex', 
-        flexDirection: 'column', 
-        gap: '10px',
-        borderColor: isChecked ? 'rgba(16, 185, 129, 0.4)' : status === 'in_progress' ? 'rgba(245, 158, 11, 0.4)' : 'var(--border-color)',
-        background: isChecked ? 'rgba(16, 185, 129, 0.04)' : 'var(--bg-card)'
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-        
-        {/* Checkbox & Title */}
-        <div 
-          style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', flex: 1 }}
-          onClick={() => onToggle(item, status, isChecked)}
-        >
-          <div style={{ marginTop: '2px' }}>
-            {isChecked ? (
-              <CheckSquare size={20} color="#34d399" fill="rgba(16, 185, 129, 0.2)" />
-            ) : (
-              <Square size={20} color="var(--text-dim)" />
-            )}
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ 
-              fontSize: '0.92rem', 
-              fontWeight: 600,
-              lineHeight: 1.3,
-              textDecoration: isChecked ? 'line-through' : 'none',
-              color: isChecked ? 'var(--text-muted)' : 'var(--text-main)'
-            }}>
-              {item.title}
-            </span>
-          </div>
-        </div>
-
-        {/* Status Dropdown Pill */}
-        <select 
-          value={status} 
-          onChange={(e) => onStatusChange(item.id, e.target.value)}
-          className={`status-pill status-${status}`}
-          style={{ outline: 'none' }}
-        >
-          <option value="not_started">Not Started</option>
-          <option value="in_progress">In Learning</option>
-          <option value="mastered">Mastered</option>
-          <option value="revision_needed">Needs Revision</option>
-        </select>
-
-      </div>
-
-      {/* Quick Glance Definition Box */}
-      <div 
-        style={{ 
-          fontSize: '0.78rem', 
-          color: '#cbd5e1', 
-          background: 'rgba(255,255,255,0.03)', 
-          padding: '8px 12px', 
-          borderRadius: '8px', 
-          borderLeft: '3px solid #06b6d4',
-          cursor: 'pointer',
-          lineHeight: 1.4
-        }}
-        onClick={() => setDetailModal({ item, sec, subTitle })}
-        title="Click for full concept revision modal"
-      >
-        <span style={{ color: '#38bdf8', fontWeight: 700 }}>Glance: </span>
-        {quickDef.length > 95 ? quickDef.substring(0, 95) + '...' : quickDef}
-      </div>
-
-      {/* Card Footer: 5-Star Confidence & Quick Revision Trigger */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: '6px', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-        
-        {/* 5-Star Rating */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }} title="Set your confidence level (1-5 stars)">
-          {[1, 2, 3, 4, 5].map(star => (
-            <Star 
-              key={star} 
-              size={13} 
-              color={star <= confidence ? '#f59e0b' : 'var(--text-dim)'} 
-              fill={star <= confidence ? '#f59e0b' : 'transparent'} 
-              style={{ cursor: 'pointer' }}
-              onClick={() => onConfidenceChange(item.id, star === confidence ? 0 : star)}
-            />
-          ))}
-        </div>
-
-        {/* Quick Revision Modal Trigger */}
-        <button 
-          className="btn-icon"
-          style={{ fontSize: '0.76rem', display: 'flex', alignItems: 'center', gap: '4px', color: '#06b6d4', fontWeight: 600 }}
-          onClick={() => setDetailModal({ item, sec, subTitle })}
-          title="Open Detailed Technical Guide & Notes"
-        >
-          <Zap size={13} color="#06b6d4" />
-          <span>⚡ Quick Revise</span>
-        </button>
-
-      </div>
-
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

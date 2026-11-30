@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AI Systems + Agentic AI | Engineering Roadmap</title>
+<style>
+:root{--bg:#0b1120;--panel:#111b2e;--panel2:#17243a;--line:#263650;--text:#edf3ff;--muted:#9eb0ca;--accent:#7c9cff;--green:#42d6a4;--amber:#f6c66b;--red:#ff8290;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#243a68 0,transparent 34%),radial-gradient(ellipse at 95% 10%,#174b50 0,transparent 27%),var(--bg);color:var(--text);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select{font:inherit}a{color:#9db6ff}.shell{max-width:1440px;margin:auto;padding:28px 24px 80px}.hero{padding:42px 38px;border:1px solid #43577b;border-radius:28px;background:linear-gradient(120deg,#172849eF,#122b37ed);box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-90px;top:-170px;background:radial-gradient(circle,#7c9cff55,transparent 68%)}.eyebrow{color:#91e7cd;text-transform:uppercase;letter-spacing:.16em;font-size:11px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.05;letter-spacing:-.04em;max-width:900px;margin:12px 0}.hero p{max-width:780px;color:#c3d0e5;font-size:17px}.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.pill{padding:6px 11px;border:1px solid #526a8e;border-radius:99px;color:#d9e4f7;font-size:12px;background:#ffffff0b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.stat,.card,.phase,.sidecard{background:linear-gradient(145deg,#152238,#101a2b);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px #0002}.stat{padding:18px}.stat strong{font-size:29px;display:block;letter-spacing:-.04em}.stat span{color:var(--muted);font-size:12px}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}.sidebar{position:sticky;top:14px;padding:16px;background:#0f1929eF;border:1px solid var(--line);border-radius:18px;max-height:calc(100vh - 28px);overflow:auto}.sidebar h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin:4px 8px 12px}.nav a{display:block;text-decoration:none;padding:9px 11px;border-radius:10px;color:#c5d3e8;font-size:13px}.nav a:hover{background:#22334f;color:white}.main{min-width:0}.section{margin:22px 0 30px;scroll-margin-top:20px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}.section h2{font-size:25px;letter-spacing:-.025em;margin:0}.sub{color:var(--muted);margin:3px 0 0}.card{padding:20px;margin-bottom:14px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.mini{background:#0d1727;border:1px solid #263852;border-radius:14px;padding:15px}.mini h3{margin:0 0 6px;font-size:15px}.mini p,.muted{color:var(--muted);font-size:13px}.tag{display:inline-block;background:#23395a;color:#c9d9ff;padding:3px 8px;border-radius:7px;font-size:11px;margin:3px 4px 3px 0}.phase{overflow:hidden;margin:14px 0}.phase-top{padding:19px 21px;background:linear-gradient(90deg,#1b3152,#172c3a);border-bottom:1px solid var(--line)}.phase-topline{display:flex;justify-content:space-between;gap:12px;align-items:center}.phase h3{font-size:19px;margin:3px 0}.phase-body{padding:18px 21px}.phase-meta{color:#a9bbd5;font-size:12px}.topic{border:1px solid #293b56;border-radius:12px;margin:10px 0;background:#0d1727;overflow:hidden}.topic-head{display:flex;gap:12px;align-items:flex-start;padding:12px}.topic-head input{accent-color:var(--green);width:17px;height:17px;margin-top:4px;flex-shrink:0}.topic-title{font-weight:700}.topic-desc{font-size:12px;color:var(--muted)}.topic ul{margin:0;padding:0 18px 14px 49px;color:#c4d1e4;font-size:13px}.topic li{margin:4px 0}.topic.done{border-color:#286a5c;background:#102720}.topic.done .topic-title{text-decoration:line-through;color:#8de4c6}.phase-progress{height:7px;background:#25344b;border-radius:99px;overflow:hidden;margin-top:12px}.phase-progress span,.bar span{display:block;height:100%;background:linear-gradient(90deg,#5e8cff,#42d6a4);width:0;transition:width .25s}.toolbar{display:flex;gap:9px;flex-wrap:wrap}.btn{border:1px solid #405575;background:#1b2a43;color:#e8effb;padding:9px 13px;border-radius:10px;cursor:pointer;font-weight:650;font-size:12px}.btn:hover{filter:brightness(1.2)}.btn.primary{background:linear-gradient(100deg,#557cf5,#3aaf9c);border:0;color:white}.btn.warn{border-color:#775c36;color:#ffdc9b}.search{width:100%;background:#0d1727;border:1px solid #30435f;border-radius:10px;color:white;padding:11px 13px;outline:none}.search:focus{border-color:var(--accent)}.bar{height:11px;border-radius:99px;background:#263750;overflow:hidden}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:8px 0}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}.table th{color:#b6c7e1;font-size:11px;text-transform:uppercase;letter-spacing:.08em}.table td{color:#d8e2f2}.checklist label{display:flex;gap:9px;padding:7px 0;color:#d7e2f2;font-size:13px}.checklist input{accent-color:var(--green)}.callout{padding:15px 17px;border-left:3px solid var(--green);background:#102b2a;border-radius:0 12px 12px 0;color:#d3f3e9}.callout strong{color:#8de7ca}.source{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.source li{margin:8px 0}.footer{margin-top:30px;padding:20px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.hide{display:none!important}.skillrow{display:grid;grid-template-columns:180px 1fr 50px;gap:10px;align-items:center;margin:12px 0;font-size:13px}.smallbar{height:8px;background:#263750;border-radius:99px;overflow:hidden}.smallbar span{display:block;height:100%;background:linear-gradient(90deg,#7798ff,#42d6a4)}.round{padding:14px;border:1px solid #293d59;border-radius:12px;background:#0d1727;margin:9px 0}.round b{display:block;margin-bottom:4px}.kbd{font-family:ui-monospace,monospace;background:#263750;border-radius:5px;padding:2px 5px;font-size:11px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.sidebar{position:relative;top:auto;max-height:none}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){.shell{padding:14px 12px 50px}.hero{padding:27px 21px}.grid2,.grid3{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:23px}.section h2{font-size:21px}.skillrow{grid-template-columns:120px 1fr 42px}.table{display:block;overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="hero">
+ <div class="eyebrow">Career engineering blueprint · 2026 edition</div>
+ <h1>AI Systems +<br>Agentic AI + Distributed Systems</h1>
+ <p>A practical, phase-wise preparation system for becoming a production-grade Senior / Staff / Principal AI Engineer. Learn the foundations, build real platforms, prepare for interviews and track every topic.</p>
+ <div class="pills"><span class="pill">12-month core roadmap</span><span class="pill">8 learning phases</span><span class="pill">5 portfolio projects</span><span class="pill">Interview preparation</span><span class="pill">Local progress storage</span></div>
+</header>
+<div class="stats">
+ <div class="stat"><strong id="overallPct">0%</strong><span>Overall topic completion</span></div>
+ <div class="stat"><strong id="doneCount">0 / 0</strong><span>Topics completed</span></div>
+ <div class="stat"><strong id="phaseCount">0 / 8</strong><span>Phases completed</span></div>
+ <div class="stat"><strong id="projectCount">0 / 5</strong><span>Projects completed</span></div>
+</div>
+<div class="layout">
+<aside class="sidebar">
+ <h3>Roadmap navigation</h3>
+ <nav class="nav">
+  <a href="#overview">Overview</a><a href="#phases">Learning phases</a><a href="#projects">Portfolio projects</a><a href="#interviews">Interview preparation</a><a href="#hiring">Industry requirements</a><a href="#certs">Certifications</a><a href="#weekly">Weekly plan</a><a href="#sources">Sources</a>
+ </nav>
+ <hr style="border-color:var(--line);margin:15px 0">
+ <h3>Progress controls</h3>
+ <div class="toolbar" style="display:grid">
+  <button class="btn primary" onclick="exportProgress()">Export progress JSON</button>
+  <label class="btn" style="text-align:center;cursor:pointer">Import progress JSON<input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importProgress(event)"></label>
+  <button class="btn" onclick="window.print()">Print / Save PDF</button>
+  <button class="btn warn" onclick="resetProgress()">Reset all progress</button>
+ </div>
+ <p class="muted">Progress is saved automatically in this browser on this device. Export JSON regularly for backup or transfer.</p>
+</aside>
+<main class="main">
+<section id="overview" class="section">
+ <div class="section-head"><div><h2>Your target engineering profile</h2><p class="sub">A T-shaped engineer: deep in AI systems and agents, broad in distributed systems and production engineering.</p></div></div>
+ <div class="grid3">
+  <div class="mini"><h3>🧠 AI Systems</h3><p>LLM application architecture, inference, serving, LLMOps, evaluation, security and cost/performance engineering.</p></div>
+  <div class="mini"><h3>🤖 Agentic AI</h3><p>Stateful agents, planning, tool use, MCP, multi-agent coordination, durable execution and human oversight.</p></div>
+  <div class="mini"><h3>🌐 Distributed Systems</h3><p>Concurrency, messaging, consistency, fault tolerance, microservices, Kubernetes and cloud-native operations.</p></div>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">How to use this dashboard</h3>
+  <ol class="muted">
+   <li>Follow phases in order; do not skip fundamentals just to learn the newest framework.</li>
+   <li>Expand each phase and tick a topic only after you can explain it and implement or troubleshoot it.</li>
+   <li>Complete the phase deliverable before moving forward.</li>
+   <li>Build the portfolio projects incrementally; document architecture decisions, trade-offs, tests and metrics.</li>
+   <li>Export your progress JSON as a backup. Import it later on another browser/device.</li>
+  </ol>
+  <div class="callout"><strong>Completion rule:</strong> A topic is complete when you can explain the concept without notes, write a small implementation, identify failure modes and discuss production trade-offs.</div>
+ </div>
+ <div class="card">
+  <h3 style="margin-top:0">Progress overview</h3>
+  <div class="progress-label"><span>All learning topics</span><b id="overallLabel">0% complete</b></div><div class="bar"><span id="overallBar"></span></div>
+  <div id="phaseSummary"></div>
+ </div>
+</section>
+
+<section id="phases" class="section">
+ <div class="section-head"><div><h2>Phase-wise detailed preparation</h2><p class="sub">12-month core plan · adapt the pace to your work schedule.</p></div><input class="search" id="topicSearch" placeholder="Search topics, concepts or tools…" style="max-width:280px"></div>
+ <div id="phaseContainer"></div>
+</section>
+
+<section id="projects" class="section">
+ <div class="section-head"><div><h2>Portfolio projects</h2><p class="sub">Five projects that prove you can design, build and operate AI systems.</p></div></div>
+ <div id="projectContainer"></div>
+</section>
+
+<section id="interviews" class="section">
+ <div class="section-head"><div><h2>Interview preparation system</h2><p class="sub">Prepare for coding, AI depth, architecture, production and leadership rounds.</p></div></div>
+ <div class="card">
+  <h3>Typical interview sequence</h3>
+  <div class="round"><b>1 · Recruiter / hiring manager screen</b><span class="muted">Career narrative, role alignment, ownership, communication, impact and motivation.</span></div>
+  <div class="round"><b>2 · Coding and backend engineering</b><span class="muted">Python, data structures, async/concurrency, APIs, SQL, debugging, testing and code quality.</span></div>
+  <div class="round"><b>3 · AI / LLM / Agentic AI deep dive</b><span class="muted">RAG, context engineering, tool calling, agent state, memory, MCP, evals, safety and failure handling.</span></div>
+  <div class="round"><b>4 · System design</b><span class="muted">Design an agent platform, model gateway, RAG platform, event-driven workflow or multi-tenant AI service.</span></div>
+  <div class="round"><b>5 · Cloud / platform / production</b><span class="muted">Docker, Kubernetes, CI/CD, observability, deployment, scaling, latency, reliability and cost.</span></div>
+  <div class="round"><b>6 · Project deep dive / behavioural / leadership</b><span class="muted">Architecture decisions, trade-offs, incidents, measurable impact, collaboration, mentoring and technical direction.</span></div>
+  <p class="muted">This is a synthesized preparation model, not a universal company process. Interview loops vary by employer, seniority and team.</p>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>AI / Agentic AI questions</h3><div class="checklist" id="aiQuestions"></div></div>
+  <div class="card"><h3>System design questions</h3><div class="checklist" id="designQuestions"></div></div>
+  <div class="card"><h3>Distributed systems questions</h3><div class="checklist" id="distributedQuestions"></div></div>
+  <div class="card"><h3>Production / leadership questions</h3><div class="checklist" id="leadQuestions"></div></div>
+ </div>
+ <div class="card"><h3>Interview readiness checklist</h3><div class="checklist" id="readiness"></div></div>
+</section>
+
+<section id="hiring" class="section">
+ <div class="section-head"><div><h2>What industry hiring is signalling</h2><p class="sub">Synthesized from current 2026 job descriptions and workforce reporting reviewed for this roadmap.</p></div></div>
+ <div class="card">
+  <h3>Recurring skill clusters in relevant roles</h3>
+  <div class="skillrow"><span>Python / async APIs</span><div class="smallbar"><span style="width:95%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>Agent orchestration / MCP</span><div class="smallbar"><span style="width:92%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>Distributed systems</span><div class="smallbar"><span style="width:92%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>Cloud / Kubernetes</span><div class="smallbar"><span style="width:90%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>LLMOps / observability</span><div class="smallbar"><span style="width:88%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>Evaluation / security</span><div class="smallbar"><span style="width:85%"></span></div><b>Core</b></div>
+  <div class="skillrow"><span>GPU / inference optimization</span><div class="smallbar"><span style="width:72%"></span></div><b>Plus</b></div>
+  <p class="muted">Priority bars are qualitative synthesis of reviewed job requirements, not measured vacancy percentages.</p>
+ </div>
+ <div class="grid2">
+  <div class="mini"><h3>AI Platform Engineer</h3><p>Backend APIs, async execution, Kafka/RabbitMQ, Kubernetes, CI/CD, IaC, observability, model serving, GPU utilization and tenant security.</p><span class="tag">Python</span><span class="tag">Kubernetes</span><span class="tag">vLLM</span><span class="tag">Terraform</span></div>
+  <div class="mini"><h3>Agentic AI Engineer</h3><p>LangGraph, tool/function calling, MCP, state and memory, planning, multi-agent orchestration, durable workflows, RAG, evals and guardrails.</p><span class="tag">LangGraph</span><span class="tag">MCP</span><span class="tag">RAG</span><span class="tag">AgentOps</span></div>
+  <div class="mini"><h3>Senior Cloud & AI Platform Engineer</h3><p>Cloud-native AI platforms, Kubernetes/OpenShift, Terraform, model serving, GPU infrastructure, Python APIs, authentication and reliability.</p><span class="tag">AWS / Azure / GCP</span><span class="tag">GPU</span><span class="tag">OpenTelemetry</span></div>
+  <div class="mini"><h3>Senior / Staff AI Engineer</h3><p>End-to-end architecture, technical ownership, scale, performance, evaluation, security, mentoring, cross-team design and production impact.</p><span class="tag">System design</span><span class="tag">Architecture</span><span class="tag">Leadership</span></div>
+ </div>
+ <div class="callout"><strong>Interpretation:</strong> Employers are increasingly asking for engineers who can integrate agents into enterprise systems and operate them safely and reliably. Prompting and basic API integration are not enough to differentiate a senior candidate.</div>
+</section>
+
+<section id="certs" class="section">
+ <div class="section-head"><div><h2>Certification strategy</h2><p class="sub">Certifications support the roadmap; hands-on delivery remains the stronger proof.</p></div></div>
+ <div class="card">
+  <table class="table"><thead><tr><th>Certification / learning path</th><th>Why it matters</th><th>Priority</th></tr></thead><tbody>
+   <tr><td>AWS Solutions Architect – Associate</td><td>Cloud networking, IAM, resilient architecture, storage and scaling.</td><td>High</td></tr>
+   <tr><td>AWS Machine Learning Engineer – Associate</td><td>ML lifecycle, deployment, monitoring and operational ML concepts. Verify current exam version and availability.</td><td>High</td></tr>
+   <tr><td>Certified Kubernetes Administrator (CKA)</td><td>Practical cluster administration, troubleshooting and workload operations.</td><td>High for platform track</td></tr>
+   <tr><td>Terraform Associate</td><td>Infrastructure as Code and repeatable platform provisioning.</td><td>Optional</td></tr>
+   <tr><td>Vendor-specific GenAI credentials</td><td>Useful when aligned with the cloud/model platform used by target employers.</td><td>Selective</td></tr>
+  </tbody></table>
+  <p class="muted">Always verify current exam names, versions, pricing and retirement dates on the issuing vendor's official site before booking.</p>
+ </div>
+</section>
+
+<section id="weekly" class="section">
+ <div class="section-head"><div><h2>Weekly execution plan</h2><p class="sub">A sustainable 10–12 hour schedule alongside a full-time engineering job.</p></div></div>
+ <div class="card"><table class="table"><thead><tr><th>Day</th><th>Focus</th><th>Target</th></tr></thead><tbody>
+  <tr><td>Monday</td><td>Concepts and architecture reading</td><td>1.5 hours</td></tr>
+  <tr><td>Tuesday</td><td>Hands-on Python / Agentic AI implementation</td><td>1.5 hours</td></tr>
+  <tr><td>Wednesday</td><td>Distributed systems / Java backend</td><td>1.5 hours</td></tr>
+  <tr><td>Thursday</td><td>LLMOps / infrastructure lab</td><td>1.5 hours</td></tr>
+  <tr><td>Friday</td><td>System design and interview questions</td><td>1 hour</td></tr>
+  <tr><td>Saturday</td><td>Portfolio project implementation</td><td>3 hours</td></tr>
+  <tr><td>Sunday</td><td>Revision, notes, tests and progress review</td><td>1.5 hours</td></tr>
+ </tbody></table></div>
+</section>
+
+<section id="sources" class="section">
+ <div class="section-head"><div><h2>Industry sources and research notes</h2><p class="sub">Use original job descriptions and official documentation to keep this roadmap current.</p></div></div>
+ <div class="card">
+  <ol class="source">
+   <li><a href="https://www.bnpparibas.bank.in/en/jobs/ai-platform-engineer/" target="_blank" rel="noopener">BNP Paribas – AI Platform Engineer (India)</a> · Current role description covering agentic systems, Python/FastAPI, Kafka, Kubernetes, LLMOps, observability and security.</li>
+   <li><a href="https://careers-inc.nttdata.com/job/Bangalore-Senior-Cloud-%26-AI-Platform-Engineer-KA/1438920000/" target="_blank" rel="noopener">NTT DATA – Senior Cloud & AI Platform Engineer, Bengaluru</a> · Cloud AI platform, Kubernetes, Terraform, vLLM, GPU and observability requirements.</li>
+   <li><a href="https://www.cielhr.com/news/press-release/agentic-ai-jobs-india-demand-260-percent" target="_blank" rel="noopener">CIEL HR – Agentic AI demand in India, 8 September 2026</a> · Reported growth in tracked emerging AI roles. Growth rates are not total market share.</li>
+   <li><a href="https://www.business-standard.com/technology/artificial-intelligence/india-s-genai-boom-hits-talent-wall-with-83-skills-gap-quess-corp-126061701258_1.html" target="_blank" rel="noopener">Business Standard – Quess India AI workforce analysis, June 2026</a> · Reported gaps in GenAI, AI deployment, governance and MLOps.</li>
+   <li><a href="https://cdo.som.yale.edu/blog/2026/05/18/get-a-job-at-anthropic-interview-process-and-top-questions/" target="_blank" rel="noopener">Yale SOM – Publicly documented Anthropic interview process</a> · Example of coding, system design, project deep dive and values interviews.</li>
+   <li><a href="https://github.com/landedjobs/awesome-ai-engineer-interview" target="_blank" rel="noopener">AI Engineer interview preparation collection</a> · Community-maintained synthesis; useful as a practice guide, not an official employer process.</li>
+  </ol>
+  <p class="muted">Hiring data is time-sensitive and varies by source methodology, geography, seniority and job-title taxonomy. Treat it as directional evidence, not a guarantee of openings or compensation.</p>
+ </div>
+</section>
+<div class="footer">AI Systems + Agentic AI Engineering Roadmap · Self-contained HTML · Progress stored locally in your browser · Export JSON for backup.</div>
+</main>
+</div>
+</div>
+<script>
+const roadmap = [
+{title:"Phase 1 · Core engineering foundations",time:"Month 1 · Strengthen the engineering base",goal:"Write production-quality Python services and reason about concurrency, APIs, databases and testing.",deliverable:"A tested asynchronous FastAPI service with authentication, persistence, background jobs, structured logs and CI.",topics:[
+["Python for production systems","Typing, dataclasses, Pydantic models, iterators and generators, decorators, context managers, exceptions, packaging, virtual environments, dependency management, profiling and memory basics."],
+["Async Python and concurrency","async/await, event loop, tasks, cancellation, asyncio queues, semaphores, thread pools, process pools, GIL implications, backpressure, timeouts, structured concurrency concepts and safe shared state."],
+["API and backend engineering","REST design, HTTP semantics, pagination, validation, versioning, idempotency keys, rate limits, authentication, authorization, OAuth2/OIDC basics, API gateways, WebSockets and streaming responses."],
+["Database engineering","SQL joins, indexes, query plans, transactions, isolation levels, locking, connection pools, schema migrations, normalization, PostgreSQL JSONB, Redis data structures and cache invalidation."],
+["Testing and software quality","Unit, integration, contract and end-to-end tests; pytest fixtures; mocks; property-based testing; test containers; static analysis; linting; type checking; coverage and regression tests."],
+["Production readiness","Structured logging, correlation IDs, configuration management, secrets, health checks, graceful shutdown, retries, timeouts, error taxonomy, dependency pinning and secure coding."]
+]},
+{title:"Phase 2 · LLM and RAG systems engineering",time:"Months 2–3 · Build grounded AI services",goal:"Understand model interaction and design reliable retrieval-augmented systems.",deliverable:"A production-style RAG service with ingestion, hybrid retrieval, evaluation, citations, access filters and tracing.",topics:[
+["LLM fundamentals","Tokenization, context windows, next-token prediction, logits, sampling, temperature, top-p, system/user/tool messages, structured outputs, function calling, streaming and model limitations."],
+["Embeddings and semantic retrieval","Embedding models, vector dimensions, cosine similarity, dot product, normalization, approximate nearest neighbours, HNSW, IVF, recall/latency trade-offs and embedding drift."],
+["Document ingestion and chunking","File parsing, OCR concepts, layout-aware extraction, metadata, chunk boundaries, overlap, semantic chunking, table handling, deduplication, incremental ingestion and document versioning."],
+["Vector and hybrid search","PostgreSQL pgvector, Qdrant/Weaviate concepts, BM25, dense retrieval, sparse retrieval, hybrid fusion, reranking, metadata filtering, ACL-aware retrieval and query rewriting."],
+["RAG architecture patterns","Basic RAG, parent-child retrieval, multi-query retrieval, contextual retrieval, graph RAG, agentic RAG, query routing, citation grounding, context compression and fallback behavior."],
+["RAG evaluation","Golden datasets, retrieval precision/recall, MRR, NDCG, answer relevance, faithfulness, context precision/recall, human review, regression suites and offline/online evaluation."],
+["Production RAG concerns","Prompt injection in retrieved content, tenant isolation, PII filtering, caching, rate limits, token budgets, freshness, observability, failure handling and cost monitoring."]
+]},
+{title:"Phase 3 · Agentic AI engineering",time:"Months 4–5 · Design stateful autonomous workflows",goal:"Build agents that use tools safely, preserve state, recover from failures and meet measurable task objectives.",deliverable:"A multi-agent workflow with state persistence, tool permissions, approval gates, replay, tracing and task-level evaluation.",topics:[
+["Agent foundations and patterns","ReAct, plan-and-execute, tool-using agents, reflection, critique loops, task decomposition, routing, supervisor patterns, workflow versus agent distinction and bounded autonomy."],
+["Tool and function calling","JSON schemas, typed arguments, tool selection, validation, tool result contracts, retries, idempotent actions, timeout handling, tool errors, least privilege and audit logging."],
+["LangGraph and state machines","Graph state, nodes, edges, conditional routing, reducers, cycles, checkpoints, persistence, interrupts, resumption, streaming, subgraphs, state schema evolution and deterministic workflow segments."],
+["Multi-agent architectures","Supervisor-worker, hierarchical teams, handoffs, specialist agents, shared versus isolated context, message contracts, coordination overhead, deadlock prevention and termination conditions."],
+["Memory and context engineering","Conversation state, episodic/semantic/procedural memory, memory write/read policies, retrieval memory, summarization, context windows, context selection, compaction and memory privacy."],
+["MCP and agent interoperability","MCP architecture, hosts/clients/servers, tools, resources, prompts, transports, authorization, server trust, tool discovery, capability boundaries, versioning and secure deployment."],
+["Human-in-the-loop and governance","Approval checkpoints, escalation, policy checks, action previews, reversible actions, audit trails, confidence thresholds, user confirmation and emergency stop."],
+["Agent evaluation and reliability","Task success rate, step accuracy, tool selection accuracy, trajectory evaluation, judge models, deterministic tests, adversarial cases, replay, retry budgets and failure taxonomies."]
+]},
+{title:"Phase 4 · Distributed systems and backend architecture",time:"Months 6–7 · Make AI workloads scalable",goal:"Design services that remain correct under concurrency, partial failure, load and network uncertainty.",deliverable:"An event-driven agent execution platform with Kafka, durable jobs, idempotency, retries, dead-letter queues and service-level metrics.",topics:[
+["Distributed systems fundamentals","Processes versus threads, network partitions, partial failure, clocks, CAP theorem, consistency models, replication, quorum concepts, leader election and failure detectors."],
+["Concurrency and coordination","Race conditions, locks, optimistic concurrency, distributed locks, leases, fencing tokens, atomic operations, compare-and-set, deadlocks and starvation."],
+["Messaging and event-driven systems","Kafka topics, partitions, offsets, consumer groups, ordering, delivery semantics, at-most/at-least/exactly-once caveats, schema registry, outbox pattern and dead-letter queues."],
+["Reliability patterns","Timeouts, bounded retries, exponential backoff, jitter, circuit breakers, bulkheads, rate limiting, load shedding, backpressure, idempotency and graceful degradation."],
+["Microservices and service communication","Service boundaries, synchronous versus asynchronous calls, API gateway, service discovery, gRPC basics, REST contracts, saga pattern, distributed transactions and version compatibility."],
+["Data architecture","PostgreSQL transactions, read replicas, partitioning, connection pooling, Redis caching, cache stampede, event sourcing concepts, CQRS trade-offs and data retention."],
+["Scalability and performance","Horizontal scaling, queues, throughput, p50/p95/p99 latency, load testing, bottleneck analysis, capacity planning, autoscaling signals and resource isolation."],
+["System design practice","Requirements, APIs, data model, component diagram, sequence flows, bottleneck analysis, failure modes, security boundaries, cost estimates and trade-off communication."]
+]},
+{title:"Phase 5 · Cloud-native AI infrastructure and LLMOps",time:"Months 8–9 · Operate models and platforms",goal:"Deploy and operate model-serving systems with measurable reliability, performance and cost.",deliverable:"A model gateway with multiple providers, self-hosted inference, routing, quotas, metrics, tracing and deployment automation.",topics:[
+["Containers and Kubernetes","Docker layers, image optimization, multi-stage builds, Kubernetes pods, deployments, services, ingress, config maps, secrets, probes, requests/limits, autoscaling, RBAC and namespaces."],
+["Cloud architecture","AWS IAM, VPC, subnets, security groups, load balancers, object storage, managed databases, queues, secrets, KMS, private networking, high availability and disaster recovery."],
+["Infrastructure as Code and CI/CD","Terraform providers/state/modules, remote state, drift, GitHub Actions, build/test/deploy pipelines, artifact registries, image scanning, GitOps, Helm and progressive delivery."],
+["Model serving fundamentals","Model loading, tokenizer, prefill/decode, KV cache, batching, continuous batching, streaming, concurrency, GPU memory, tensor parallelism concepts and serving bottlenecks."],
+["Inference optimization","Quantization, speculative decoding concepts, prefix/prompt caching, batching trade-offs, throughput versus latency, model routing, fallback, rate limits and token budget management."],
+["Serving tools and runtimes","vLLM, Hugging Face Transformers, TGI/Triton concepts, OpenAI-compatible endpoints, model registry, model versioning, canary releases and rollback."],
+["LLMOps lifecycle","Prompt/version management, model evaluation gates, dataset versioning, experiment tracking, model registry, deployment approvals, monitoring, drift and rollback."],
+["GPU and capacity engineering","VRAM sizing, utilization, GPU scheduling, node pools, quota management, cold starts, capacity planning, cost per request and multi-tenant resource fairness."]
+]},
+{title:"Phase 6 · Observability, evaluation, security and governance",time:"Month 10 · Make systems trustworthy",goal:"Measure system quality and protect agents, tools, data and models in production.",deliverable:"An AI observability and governance layer with traces, eval dashboards, policy enforcement, red-team tests and audit logs.",topics:[
+["Observability fundamentals","Metrics, logs, traces, OpenTelemetry, trace/span context, correlation IDs, RED/USE methods, dashboards, alerting and service-level indicators."],
+["LLM and agent tracing","Prompt/response traces, token usage, tool spans, agent trajectories, retrieval traces, latency attribution, sensitive-data redaction and trace sampling."],
+["Evaluation operations","Golden test sets, online feedback, A/B tests, canary evaluation, judge calibration, evaluator agreement, regression thresholds and release gates."],
+["AI security threats","Direct/indirect prompt injection, data exfiltration, tool abuse, insecure output handling, excessive agency, poisoned retrieval content, model supply-chain risks and denial of service."],
+["Identity and access control","OAuth2/OIDC, service identities, RBAC/ABAC, tenant isolation, scoped credentials, secrets rotation, delegated authorization and per-tool permissions."],
+["Guardrails and policy enforcement","Input/output validation, content filters, PII detection, policy engines, allowlists, sandboxing, action confirmation, audit trails and incident response."],
+["Reliability and SRE","SLI/SLO/SLA, error budgets, incident management, runbooks, postmortems, capacity alerts, graceful degradation, disaster recovery and chaos testing."],
+["Responsible AI and compliance","Data minimization, retention, consent, explainability, human oversight, model cards, risk assessment, auditability and applicable regulatory obligations."]
+]},
+{title:"Phase 7 · Advanced ML, model adaptation and performance",time:"Month 11 · Understand the model layer",goal:"Gain enough ML depth to select, adapt, benchmark and optimize models intelligently.",deliverable:"A model comparison and adaptation study with reproducible evaluation and a deployed inference endpoint.",topics:[
+["Mathematical foundations","Vectors, matrices, matrix multiplication, probability, distributions, expectation, variance, gradients, optimization and basic information theory."],
+["Deep learning and transformers","Neural networks, loss functions, backpropagation, optimizers, attention, self-attention, positional encoding, transformer blocks and normalization."],
+["PyTorch engineering","Tensors, autograd, modules, dataloaders, training loops, checkpoints, GPU placement, mixed precision and reproducibility."],
+["Fine-tuning and adaptation","Supervised fine-tuning, instruction tuning, LoRA, QLoRA, PEFT, dataset preparation, train/validation split, overfitting and evaluation."],
+["Model selection and benchmarking","Quality/latency/cost trade-offs, benchmark design, domain fit, context limits, multilingual quality, safety behavior and model regression."],
+["Compression and optimization","Quantization formats, pruning concepts, distillation, KV-cache efficiency, memory bandwidth, batch sizing and inference profiling."],
+["Multimodal systems","Image inputs, audio transcription/speech, video frame processing, structured outputs, multimodal embeddings and modality-specific evaluation."]
+]},
+{title:"Phase 8 · Staff / Principal engineering and interview mastery",time:"Month 12 · Demonstrate technical leadership",goal:"Move from feature delivery to architecture ownership, cross-team influence and engineering strategy.",deliverable:"A polished capstone architecture, design document, operational runbook, demo, benchmark report and interview portfolio.",topics:[
+["Architecture leadership","Architecture principles, quality attributes, ADRs, design reviews, interface standards, platform boundaries and technical roadmap ownership."],
+["Principal-level system design","Multi-region architecture, multi-tenancy, control plane/data plane, fleet management, model routing, workload isolation, resilience and cost governance."],
+["Technical decision-making","Build versus buy, vendor selection, migration strategy, risk analysis, technical debt, deprecation and long-term maintainability."],
+["Engineering leadership","Mentoring, code review, incident leadership, cross-functional communication, stakeholder alignment, conflict resolution and raising engineering standards."],
+["Business and product thinking","Use-case selection, ROI, adoption, workflow redesign, latency/cost budgets, risk acceptance, service ownership and measurable business outcomes."],
+["Interview storytelling","STAR narratives, project deep dives, trade-off explanations, failure stories, impact metrics, architecture walkthroughs and concise technical communication."],
+["Portfolio and public proof","Architecture diagrams, sanitized case studies, benchmark methodology, test reports, READMEs, demos, technical articles and reproducible setup instructions."]
+]}
+];
+
+const projects=[
+["Project 1 · Enterprise Agentic Workflow Platform","Build a supervised multi-agent system that researches, retrieves enterprise knowledge and executes approved business actions.","LangGraph, MCP, FastAPI, PostgreSQL, Redis, vector search","Persistent state and checkpoints; planner/specialist agents; permission-aware tools; human approval; retries and replay; task-level evals; traceable audit history.","Demonstrates agent architecture, tool safety, durable workflows and evaluation."],
+["Project 2 · LLM Gateway and Model Serving Platform","Create a unified gateway for hosted and self-hosted models with intelligent routing and operational controls.","Python, FastAPI, LiteLLM concepts, vLLM, Redis, Docker, Kubernetes","Provider adapters; model routing/fallback; streaming; quotas; rate limits; token/cost accounting; latency dashboards; caching; canary rollout.","Demonstrates model serving, inference operations, performance and cost engineering."],
+["Project 3 · Distributed Agent Execution Engine","Build a durable asynchronous job platform for long-running agent tasks.","Kafka, PostgreSQL, Redis, FastAPI, Spring Boot, OpenTelemetry","Job lifecycle; outbox pattern; idempotency; retries with jitter; DLQ; cancellation; worker autoscaling; ordering; replay and exactly-once caveats.","Demonstrates distributed systems and failure handling."],
+["Project 4 · AI Evaluation, Observability and Security Platform","Create a control plane that measures quality and detects unsafe AI behavior across applications.","OpenTelemetry, Prometheus, Grafana, Langfuse/LangSmith concepts, policy engine","Prompt/model versioning; traces; golden datasets; RAG/agent evals; PII redaction; injection tests; access policy; audit trail; SLOs.","Demonstrates production ownership, quality engineering and AI security."],
+["Project 5 · Enterprise AI Operating Platform (Capstone)","Integrate the preceding systems into a multi-tenant enterprise AI platform.","Java/Spring Boot, Python/FastAPI, Kafka, PostgreSQL, Redis, Kubernetes, AWS","Control plane/data plane; tenant isolation; agent runtime; model gateway; RAG; policy engine; approval workflow; observability; disaster recovery; cost controls.","Demonstrates end-to-end architecture and senior/principal-level engineering judgment."]
+];
+
+const questionGroups={
+aiQuestions:["Explain when to use a deterministic workflow versus an autonomous agent.","How does LangGraph checkpointing and state persistence work?","How do you prevent an agent from calling an unauthorized tool?","Design memory for an agent while preventing cross-tenant data leakage.","How would you evaluate multi-step agent task completion?","Explain MCP client/server architecture and its security boundaries.","How do you prevent infinite agent loops and control token spend?","How would you debug an agent that selects the wrong tool?"],
+designQuestions:["Design a multi-tenant agent platform for 10,000 concurrent users.","Design a model gateway supporting multiple providers and fallback.","Design a RAG platform for millions of enterprise documents.","Design a durable workflow engine for long-running agent tasks.","Design a GPU inference service with batching and latency objectives.","Design an AI observability platform with trace and evaluation storage."],
+distributedQuestions:["Explain at-least-once delivery and why idempotency matters.","How would you implement retries without creating retry storms?","Explain Kafka partitions, consumer groups and ordering guarantees.","How do you handle a worker crash after a side effect but before acknowledgment?","Explain cache stampede and strategies to prevent it.","How do you reason about p95/p99 latency in a distributed call chain?","When would you use a saga or transactional outbox?"],
+leadQuestions:["Describe an architecture decision you made and its trade-offs.","Tell me about a production incident and how you prevented recurrence.","How did you measure the impact of an AI system you delivered?","How would you reduce inference cost without materially reducing quality?","How do you align security, product and engineering stakeholders?","How would you mentor a team building its first production agent?"]
+};
+const readinessItems=["I can explain my target role and career narrative in 90 seconds.","I have one end-to-end AI system deployed and demoable.","I can draw and defend a distributed AI architecture.","I can explain agent failure modes, retries, state and security.","I can solve medium-level Python coding problems under time pressure.","I can discuss API, SQL, async and concurrency trade-offs.","I have measured latency, throughput, quality and cost in a project.","I have a production incident / debugging story.","I have architecture decisions and trade-offs documented.","I can explain my personal contribution clearly without overstating it."];
+
+const STORAGE_KEY="aiSystemsAgenticRoadmap.v1";
+let progress=loadProgress();
+function loadProgress(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY))||{topics:{},projects:{},questions:{},readiness:{}}}catch(e){return {topics:{},projects:{},questions:{},readiness:{}}}}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));updateStats()}
+function topicId(p,t){return "p"+p+"t"+t}
+function renderPhases(){
+ const host=document.getElementById("phaseContainer");host.innerHTML="";
+ roadmap.forEach((p,pi)=>{
+  const card=document.createElement("article");card.className="phase";card.dataset.phase=pi;
+  let topics=p.topics.map((t,ti)=>{let id=topicId(pi,ti),done=!!progress.topics[id];return `<div class="topic ${done?"done":""}" data-search="${(t[0]+" "+t[1]).toLowerCase()}"><div class="topic-head"><input type="checkbox" ${done?"checked":""} aria-label="Mark ${t[0]} complete" onchange="toggleTopic('${id}',this.checked)"><div><div class="topic-title">${t[0]}</div><div class="topic-desc">${t[1]}</div></div></div></div>`}).join("");
+  card.innerHTML=`<div class="phase-top"><div class="phase-topline"><div><div class="phase-meta">${p.time}</div><h3>${p.title}</h3></div><span class="tag" id="phaseTag${pi}">0 / ${p.topics.length}</span></div><div class="phase-progress"><span id="phaseBar${pi}"></span></div></div><div class="phase-body"><p class="muted"><b>Objective:</b> ${p.goal}</p><div class="toolbar"><button class="btn" onclick="togglePhase(${pi})">Expand / collapse topics</button></div><div class="phase-topics">${topics}</div><div class="callout"><strong>Phase deliverable:</strong> ${p.deliverable}</div></div>`;
+  host.appendChild(card);
+ });
+}
+function toggleTopic(id,v){progress.topics[id]=v;save();renderPhases();applySearch()}
+function togglePhase(i){let el=document.querySelector(`[data-phase="${i}"] .phase-topics`);el.classList.toggle("hide")}
+function renderProjects(){let host=document.getElementById("projectContainer");host.innerHTML=projects.map((p,i)=>`<div class="card"><div class="phase-topline"><h3 style="margin:0">${p[0]}</h3><label class="tag"><input type="checkbox" ${progress.projects[i]?"checked":""} onchange="progress.projects[${i}]=this.checked;save()" style="accent-color:#42d6a4"> Completed</label></div><p class="muted">${p[1]}</p><p><b>Suggested stack:</b> ${p[2]}</p><p><b>Must-have capabilities:</b> ${p[3]}</p><div class="callout"><strong>Interview value:</strong> ${p[4]}</div></div>`).join("")}
+function renderChecks(id,items,key){document.getElementById(id).innerHTML=items.map((q,i)=>`<label><input type="checkbox" ${progress[key][id+"-"+i]?"checked":""} onchange="progress.${key}['${id}-${i}']=this.checked;save()"> ${q}</label>`).join("")}
+function updateStats(){
+ let total=roadmap.reduce((n,p)=>n+p.topics.length,0),done=Object.values(progress.topics).filter(Boolean).length,phases=roadmap.filter((p,pi)=>p.topics.every((_,ti)=>progress.topics[topicId(pi,ti)])).length,projs=Object.values(progress.projects).filter(Boolean).length,pct=Math.round(done/total*100);
+ document.getElementById("overallPct").textContent=pct+"%";document.getElementById("doneCount").textContent=done+" / "+total;document.getElementById("phaseCount").textContent=phases+" / "+roadmap.length;document.getElementById("projectCount").textContent=projs+" / "+projects.length;document.getElementById("overallLabel").textContent=pct+"% complete";document.getElementById("overallBar").style.width=pct+"%";
+ document.getElementById("phaseSummary").innerHTML=roadmap.map((p,pi)=>{let d=p.topics.filter((_,ti)=>progress.topics[topicId(pi,ti)]).length;return `<div class="progress-label"><span>${p.title}</span><b>${d}/${p.topics.length}</b></div><div class="bar" style="margin-bottom:9px"><span style="width:${d/p.topics.length*100}%"></span></div>`}).join("");
+ roadmap.forEach((p,pi)=>{let d=p.topics.filter((_,ti)=>progress.topics[topicId(pi,ti)]).length;let tag=document.getElementById("phaseTag"+pi),bar=document.getElementById("phaseBar"+pi);if(tag)tag.textContent=d+" / "+p.topics.length;if(bar)bar.style.width=(d/p.topics.length*100)+"%"});
+}
+function applySearch(){let q=document.getElementById("topicSearch").value.toLowerCase();document.querySelectorAll(".topic").forEach(el=>el.classList.toggle("hide",q&&!el.dataset.search.includes(q)));document.querySelectorAll(".phase").forEach(p=>{let visible=[...p.querySelectorAll(".topic")].some(t=>!t.classList.contains("hide"));p.classList.toggle("hide",q&&!visible)})}
+function exportProgress(){let payload={app:"AI Systems + Agentic AI Roadmap",version:1,exportedAt:new Date().toISOString(),progress};let blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ai-systems-agentic-ai-progress.json";a.click();URL.revokeObjectURL(a.href)}
+function importProgress(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let obj=JSON.parse(r.result);let p=obj.progress||obj;if(!p.topics||!p.projects)throw Error("Invalid progress file");progress={topics:p.topics||{},projects:p.projects||{},questions:p.questions||{},readiness:p.readiness||{}};save();renderAll();alert("Progress imported successfully.")}catch(err){alert("Could not import this JSON file: "+err.message)}};r.readAsText(f);e.target.value=""}
+function resetProgress(){if(confirm("Reset all saved topic, project and interview progress on this browser? Export a backup first if needed.")){progress={topics:{},projects:{},questions:{},readiness:{}};save();renderAll()}}
+function renderAll(){renderPhases();renderProjects();renderChecks("aiQuestions",questionGroups.aiQuestions,"questions");renderChecks("designQuestions",questionGroups.designQuestions,"questions");renderChecks("distributedQuestions",questionGroups.distributedQuestions,"questions");renderChecks("leadQuestions",questionGroups.leadQuestions,"questions");renderChecks("readiness",readinessItems,"readiness");updateStats()}
+document.getElementById("topicSearch").addEventListener("input",applySearch);
+renderAll();
+</script>
+</body></html>

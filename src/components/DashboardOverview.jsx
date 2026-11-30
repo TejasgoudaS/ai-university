@@ -1,367 +1,505 @@
 import React from 'react';
-import { 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle, 
-  Award, 
-  Target, 
-  TrendingUp, 
+import {
+  CheckCircle2,
+  Rocket,
+  Briefcase,
   ArrowRight,
-  BookOpen,
+  Brain,
+  Bot,
+  Globe,
+  Calendar,
   Sparkles,
-  Zap,
-  ShieldCheck,
-  Compass
+  Target,
+  Clock,
+  AlertCircle,
+  RotateCcw,
+  Layers
 } from 'lucide-react';
 
-export default function DashboardOverview({ checklistData, progressState, setActiveTab, onSelectItem }) {
+export default function DashboardOverview({
+  checklistData,
+  progressState,
+  setActiveTab,
+  navigateToPhase,
+  updateProgressState
+}) {
   if (!checklistData) return null;
 
-  const totalItems = checklistData.totalItemsCount || 1;
   const itemsState = progressState.items || {};
+  const projectsState = progressState.projects || {};
+  const questionsState = progressState.questions || {};
+  const readinessState = progressState.readiness || {};
+  const weeklyChecks = progressState.weeklyChecks || {};
 
+  const totalItems = checklistData.totalItemsCount || 1;
   let masteredCount = 0;
   let inProgressCount = 0;
   let revisionNeededCount = 0;
 
-  Object.values(itemsState).forEach(item => {
-    if (item.status === 'mastered' || item.checked) masteredCount++;
-    else if (item.status === 'in_progress') inProgressCount++;
-    else if (item.status === 'revision_needed') revisionNeededCount++;
+  (checklistData.sections || []).forEach(sec => {
+    (sec.items || []).forEach(it => {
+      const s = itemsState[it.id];
+      if (!s) return;
+      if (s.status === 'mastered' || s.checked) masteredCount++;
+      else if (s.status === 'in_progress') inProgressCount++;
+      else if (s.status === 'revision_needed') revisionNeededCount++;
+    });
   });
 
-  const notStartedCount = Math.max(0, totalItems - masteredCount - inProgressCount - revisionNeededCount);
   const overallPercentage = Math.round((masteredCount / totalItems) * 100);
 
   // Phase Metrics
   const phaseStats = (checklistData.phases || []).map(phase => {
-    let phaseTotal = 0;
-    let phaseMastered = 0;
-
-    (checklistData.sections || []).forEach(sec => {
-      if (sec.phase === phase.id) {
-        const collectItemIds = (arr) => {
-          arr.forEach(it => {
-            phaseTotal++;
-            const s = itemsState[it.id];
-            if (s && (s.status === 'mastered' || s.checked)) phaseMastered++;
-          });
-        };
-
-        collectItemIds(sec.items || []);
-        (sec.subsections || []).forEach(sub => {
-          collectItemIds(sub.items || []);
-          (sub.content || []).forEach(c => {
-            if (c.items) collectItemIds(c.items);
-          });
-        });
-      }
+    const sec = (checklistData.sections || []).find(s => s.phase === phase.id);
+    const items = sec ? sec.items || [] : [];
+    const total = items.length;
+    let mastered = 0;
+    let inProgress = 0;
+    items.forEach(it => {
+      const s = itemsState[it.id];
+      if (s && (s.status === 'mastered' || s.checked)) mastered++;
+      else if (s && s.status === 'in_progress') inProgress++;
     });
-
-    const percent = phaseTotal > 0 ? Math.round((phaseMastered / phaseTotal) * 100) : 0;
-    return { ...phase, total: phaseTotal, mastered: phaseMastered, percent };
+    const percent = total > 0 ? Math.round((mastered / total) * 100) : 0;
+    return { ...phase, total, mastered, inProgress, percent, items };
   });
 
-  // Tier Metrics
-  const getTierStats = (tierName) => {
-    let total = 0;
-    let mastered = 0;
+  const completedPhasesCount = phaseStats.filter(p => p.total > 0 && p.mastered === p.total).length;
+  const activePhase = phaseStats.find(p => p.mastered < p.total) || phaseStats[0];
 
-    (checklistData.sections || []).forEach(sec => {
-      if (sec.tier === tierName) {
-        const checkItems = (arr) => {
-          arr.forEach(it => {
-            total++;
-            const s = itemsState[it.id];
-            if (s && (s.status === 'mastered' || s.checked)) mastered++;
-          });
-        };
-        checkItems(sec.items || []);
-        (sec.subsections || []).forEach(sub => {
-          checkItems(sub.items || []);
-          (sub.content || []).forEach(c => {
-            if (c.items) checkItems(c.items);
-          });
-        });
+  // Projects Metrics
+  const projectsList = checklistData.projects || [];
+  const completedProjectsCount = projectsList.filter(p => projectsState[p.id]?.completed).length;
+
+  // Interview Readiness Metrics
+  const questionGroups = checklistData.interviewPrep?.questionGroups || {};
+  const allQuestions = Object.values(questionGroups).flatMap(g => g.items || []);
+  const readinessItems = checklistData.interviewPrep?.readinessItems || [];
+  const totalInterviewItems = allQuestions.length + readinessItems.length;
+  const completedQuestions = allQuestions.filter(q => questionsState[q.id]).length;
+  const completedReadiness = readinessItems.filter(r => readinessState[r.id]).length;
+  const interviewPct = totalInterviewItems > 0
+    ? Math.round(((completedQuestions + completedReadiness) / totalInterviewItems) * 100)
+    : 0;
+
+  // Next Recommended Topics from active phase
+  const nextTopics = [];
+  for (const p of phaseStats) {
+    for (const it of p.items) {
+      const s = itemsState[it.id];
+      if (!s || (s.status !== 'mastered' && !s.checked)) {
+        nextTopics.push({ ...it, phaseId: p.id, phaseTitle: p.shortTitle });
+        if (nextTopics.length >= 5) break;
       }
-    });
+    }
+    if (nextTopics.length >= 5) break;
+  }
 
-    return { total, mastered, percent: total > 0 ? Math.round((mastered / total) * 100) : 0 };
+  // SVG Radial Ring geometry
+  const ringRadius = 52;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (overallPercentage / 100) * ringCircumference;
+
+  const toggleDay = (day) => {
+    updateProgressState(prev => ({
+      ...prev,
+      weeklyChecks: {
+        ...(prev.weeklyChecks || {}),
+        [day]: !(prev.weeklyChecks || {})[day]
+      }
+    }));
   };
 
-  const goldenStats = getTierStats('Golden 20');
-  const tier1Stats = getTierStats('Tier 1');
-  const tier2Stats = getTierStats('Tier 2');
+  const resetWeek = () => {
+    updateProgressState(prev => ({ ...prev, weeklyChecks: {} }));
+  };
 
-  // Recommendations
-  const recommendations = [];
-  (checklistData.sections || []).forEach(sec => {
-    if (sec.tier === 'Golden 20' || sec.tier === 'Tier 1') {
-      const inspectItem = (it, subTitle = '') => {
-        const s = itemsState[it.id];
-        if (!s || (s.status !== 'mastered' && !s.checked)) {
-          if (recommendations.length < 6) {
-            recommendations.push({
-              secId: sec.id,
-              secTitle: sec.title,
-              subTitle: subTitle,
-              item: it,
-              tier: sec.tier
-            });
-          }
-        }
-      };
-
-      (sec.items || []).forEach(it => inspectItem(it));
-      (sec.subsections || []).forEach(sub => {
-        (sub.items || []).forEach(it => inspectItem(it, sub.title));
-        (sub.content || []).forEach(c => {
-          if (c.items) c.items.forEach(it => inspectItem(it, `${sub.title} > ${c.title || ''}`));
-        });
-      });
-    }
-  });
+  const weeklyPlan = checklistData.weeklyPlan || [];
+  const weeklyDoneCount = weeklyPlan.filter(w => weeklyChecks[w.day]).length;
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-      
-      {/* Top Hero Banner */}
-      <div className="glass-panel" style={{ padding: '28px 32px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', right: '-40px', top: '-40px', width: '320px', height: '320px', background: 'radial-gradient(circle, rgba(6,182,212,0.18) 0%, rgba(168,85,247,0.1) 50%, transparent 75%)', pointerEvents: 'none' }} />
-        
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap' }}>
-          <div style={{ maxWidth: '750px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <span className="badge badge-golden"><Sparkles size={13} /> Senior AI Engineer Roadmap</span>
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>105 Sections • 1,652 Concepts</span>
-            </div>
-            <h1 style={{ fontSize: '2.1rem', marginBottom: '10px', lineHeight: 1.2 }}>
-              Mastery Dashboard & <span className="gradient-text">Interview Command Center</span>
-            </h1>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', lineHeight: 1.6 }}>
-              Track your systematic learning journey across Python, DSA, ML, Transformers, RAG, Agents, MLOps, System Design, and Senior Behavioral Leadership.
-            </p>
-          </div>
+    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
 
-          {/* Master Progress Circle Container */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px', background: 'rgba(255,255,255,0.03)', padding: '16px 24px', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border-color)' }}>
-            <div style={{ textAlign: 'right' }}>
-              <div style={{ fontSize: '2.8rem', fontWeight: 800, lineHeight: 1 }} className="gradient-text">
-                {overallPercentage}%
-              </div>
-              <span style={{ fontSize: '0.8rem', color: 'var(--accent-cyan)', fontWeight: 600 }}>Overall Completion</span>
-              <div style={{ fontSize: '0.75rem', color: 'var(--text-dim)', marginTop: '2px' }}>{masteredCount} of {totalItems} Topics</div>
-            </div>
-            
-            <div style={{ width: '80px', height: '80px', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <svg width="80" height="80" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.08)" strokeWidth="8" fill="transparent" />
-                <circle 
-                  cx="50" cy="50" r="40" 
-                  stroke="url(#gradientCyan)" 
-                  strokeWidth="8" 
-                  fill="transparent" 
-                  strokeDasharray="251.2"
-                  strokeDashoffset={251.2 - (251.2 * overallPercentage) / 100}
-                  strokeLinecap="round"
-                  style={{ transition: 'stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1)' }}
-                />
-                <defs>
-                  <linearGradient id="gradientCyan" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#06b6d4" />
-                    <stop offset="100%" stopColor="#a855f7" />
-                  </linearGradient>
-                </defs>
-              </svg>
-            </div>
+      {/* Hero Mission Control Banner */}
+      <section
+        className="glass-panel"
+        style={{
+          padding: '28px 32px',
+          background: 'linear-gradient(125deg, rgba(16, 28, 56, 0.92), rgba(14, 34, 48, 0.88))',
+          border: '1px solid rgba(56, 189, 248, 0.22)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '28px',
+          flexWrap: 'wrap',
+          position: 'relative',
+          overflow: 'hidden'
+        }}
+      >
+        <div style={{ flex: '1 1 520px', zIndex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px', flexWrap: 'wrap' }}>
+            <span className="badge badge-cyan"><Sparkles size={12} /> 2026 Engineering Blueprint</span>
+            <span className="badge badge-purple">8 Phases · 59 Topics · 5 Projects</span>
           </div>
-        </div>
-      </div>
-
-      {/* Top 4 Metrics Grid */}
-      <div className="grid-metrics">
-        <div className="glass-card" style={{ padding: '22px', display: 'flex', alignItems: 'center', gap: '18px' }}>
-          <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CheckCircle2 size={26} color="#34d399" />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800 }}>{masteredCount}</div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Mastered Topics</div>
-          </div>
-        </div>
-
-        <div className="glass-card" style={{ padding: '22px', display: 'flex', alignItems: 'center', gap: '18px' }}>
-          <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'rgba(245, 158, 11, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Clock size={26} color="#fde047" />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800 }}>{inProgressCount}</div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>In Learning Process</div>
-          </div>
-        </div>
-
-        <div className="glass-card" style={{ padding: '22px', display: 'flex', alignItems: 'center', gap: '18px' }}>
-          <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'rgba(244, 63, 94, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <AlertCircle size={26} color="#fda4af" />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800 }}>{revisionNeededCount}</div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Needs Revision</div>
-          </div>
-        </div>
-
-        <div className="glass-card" style={{ padding: '22px', display: 'flex', alignItems: 'center', gap: '18px' }}>
-          <div style={{ width: '52px', height: '52px', borderRadius: '14px', background: 'rgba(99, 102, 241, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <BookOpen size={26} color="#a5b4fc" />
-          </div>
-          <div>
-            <div style={{ fontSize: '1.8rem', fontWeight: 800 }}>{notStartedCount}</div>
-            <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Remaining Unopened</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Main 2-Column Section */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '24px' }}>
-        
-        {/* Left Column: Recommended Focus */}
-        <div className="glass-panel" style={{ padding: '26px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Target size={22} color="var(--accent-cyan)" />
-              <h3 style={{ fontSize: '1.25rem' }}>Recommended Focus Topics</h3>
-            </div>
-            <button 
-              className="btn btn-secondary" 
-              style={{ fontSize: '0.8rem', padding: '6px 12px' }}
-              onClick={() => setActiveTab('tracker')}
-            >
-              Open Tracker <ArrowRight size={14} />
+          <h1 style={{ fontSize: 'clamp(1.6rem, 3vw, 2.35rem)', lineHeight: 1.12, marginBottom: '10px' }}>
+            AI Systems + Agentic AI + Distributed Systems
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', maxWidth: '700px', marginBottom: '18px' }}>
+            Track every phase, master sub-concepts, ship 5 production portfolio platforms, and drill 27 senior/staff interview questions.
+          </p>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            {activePhase && (
+              <button className="btn btn-primary" onClick={() => navigateToPhase(activePhase.id)}>
+                Continue Phase {activePhase.id}: {activePhase.shortTitle} <ArrowRight size={16} />
+              </button>
+            )}
+            <button className="btn btn-secondary" onClick={() => setActiveTab('roadmap')}>
+              <Rocket size={15} /> Portfolio Projects ({completedProjectsCount}/{projectsList.length})
+            </button>
+            <button className="btn btn-secondary" onClick={() => setActiveTab('interviews')}>
+              <Briefcase size={15} /> Interview Prep ({interviewPct}%)
             </button>
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {recommendations.length === 0 ? (
-              <div style={{ padding: '30px', textAlign: 'center', color: 'var(--text-muted)' }}>
-                🎉 Outstanding! All Golden 20 & Tier 1 topics are mastered. Keep testing yourself in Flashcard mode!
-              </div>
-            ) : (
-              recommendations.map((rec, idx) => (
-                <div 
-                  key={idx}
-                  className="glass-card" 
-                  style={{ padding: '16px 18px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer' }}
-                  onClick={() => {
-                    setActiveTab('tracker');
-                    if (onSelectItem) onSelectItem(rec.item.id);
-                  }}
-                >
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span className={`badge ${rec.tier === 'Golden 20' ? 'badge-golden' : 'badge-tier1'}`}>
-                        {rec.tier}
-                      </span>
-                      <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)' }}>{rec.secTitle}</span>
-                    </div>
-                    <div style={{ fontSize: '0.98rem', fontWeight: 600 }}>{rec.item.title}</div>
-                    {rec.subTitle && <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{rec.subTitle}</div>}
-                  </div>
-                  <ArrowRight size={18} color="var(--text-muted)" />
-                </div>
-              ))
-            )}
-          </div>
         </div>
 
-        {/* Right Column: Priority Tiers Mastery Breakdown */}
-        <div className="glass-panel" style={{ padding: '26px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Award size={22} color="var(--accent-purple)" />
-            <h3 style={{ fontSize: '1.25rem' }}>Priority Tiers Mastery</h3>
+        {/* Radial Mastery Ring */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '18px',
+            padding: '16px 22px',
+            borderRadius: 'var(--radius-lg)',
+            background: 'rgba(6, 9, 19, 0.55)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            zIndex: 1
+          }}
+        >
+          <div style={{ position: 'relative', width: '124px', height: '124px' }}>
+            <svg width="124" height="124" style={{ transform: 'rotate(-90deg)' }}>
+              <defs>
+                <linearGradient id="masteryGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#22d3ee" />
+                  <stop offset="55%" stopColor="#6366f1" />
+                  <stop offset="100%" stopColor="#10b981" />
+                </linearGradient>
+              </defs>
+              <circle
+                cx="62"
+                cy="62"
+                r={ringRadius}
+                fill="none"
+                stroke="rgba(148, 163, 184, 0.14)"
+                strokeWidth="10"
+              />
+              <circle
+                cx="62"
+                cy="62"
+                r={ringRadius}
+                fill="none"
+                stroke="url(#masteryGrad)"
+                strokeWidth="10"
+                strokeLinecap="round"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+                style={{ transition: 'stroke-dashoffset 0.7s ease' }}
+              />
+            </svg>
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <span style={{ fontSize: '1.65rem', fontWeight: 800, fontFamily: 'var(--font-heading)' }}>
+                {overallPercentage}%
+              </span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                Mastery
+              </span>
+            </div>
           </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            
-            {/* Golden 20 */}
-            <div className="glass-card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="badge badge-golden">🏆 Golden 20 (Must Master First)</span>
-                <span style={{ fontWeight: 800, color: '#fde047', fontSize: '1.1rem' }}>{goldenStats.percent}%</span>
-              </div>
-              <div className="progress-track" style={{ marginBottom: '8px' }}>
-                <div className="progress-fill" style={{ width: `${goldenStats.percent}%`, background: 'linear-gradient(90deg, #f59e0b, #fde047)' }} />
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{goldenStats.mastered} of {goldenStats.total} Topics Mastered</span>
-                <span>Critical Core Topics</span>
-              </div>
+          <div>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '4px' }}>Topics Completed</div>
+            <div style={{ fontSize: '1.35rem', fontWeight: 700, marginBottom: '6px' }}>
+              {masteredCount} <span style={{ fontSize: '0.9rem', color: 'var(--text-dim)' }}>/ {totalItems}</span>
             </div>
-
-            {/* Tier 1 */}
-            <div className="glass-card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="badge badge-tier1">🔥 Tier 1: Absolutely Must Know</span>
-                <span style={{ fontWeight: 800, color: '#fda4af', fontSize: '1.1rem' }}>{tier1Stats.percent}%</span>
-              </div>
-              <div className="progress-track" style={{ marginBottom: '8px' }}>
-                <div className="progress-fill" style={{ width: `${tier1Stats.percent}%`, background: 'linear-gradient(90deg, #f43f5e, #fda4af)' }} />
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{tier1Stats.mastered} of {tier1Stats.total} Topics Mastered</span>
-                <span>Essential Senior Concepts</span>
-              </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+              <span style={{ color: '#fde047' }}>● {inProgressCount} In Progress</span>
+              <span style={{ color: '#fda4af' }}>● {revisionNeededCount} Needs Revision</span>
             </div>
-
-            {/* Tier 2 */}
-            <div className="glass-card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span className="badge badge-tier2">⚡ Tier 2: Strongly Expected</span>
-                <span style={{ fontWeight: 800, color: '#a5b4fc', fontSize: '1.1rem' }}>{tier2Stats.percent}%</span>
-              </div>
-              <div className="progress-track" style={{ marginBottom: '8px' }}>
-                <div className="progress-fill" style={{ width: `${tier2Stats.percent}%`, background: 'linear-gradient(90deg, #6366f1, #a5b4fc)' }} />
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{tier2Stats.mastered} of {tier2Stats.total} Topics Mastered</span>
-                <span>Advanced Systems Knowledge</span>
-              </div>
-            </div>
-
           </div>
         </div>
+      </section>
 
-      </div>
-
-      {/* Bottom Section: 9 Preparation Phases Progress Bars */}
-      <div className="glass-panel" style={{ padding: '26px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '22px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <TrendingUp size={22} color="var(--accent-indigo)" />
-            <h3 style={{ fontSize: '1.25rem' }}>9-Phase Preparation Roadmap Progress</h3>
+      {/* 4 KPI Cards */}
+      <section className="grid-metrics">
+        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('tracker')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Curriculum Topics</span>
+            <CheckCircle2 size={18} color="#34d399" />
           </div>
-          <button className="btn btn-secondary" style={{ fontSize: '0.8rem', padding: '6px 12px' }} onClick={() => setActiveTab('roadmap')}>
-            Roadmap View <ArrowRight size={14} />
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, fontFamily: 'var(--font-heading)', marginBottom: '6px' }}>
+            {masteredCount} <span style={{ fontSize: '1rem', color: 'var(--text-dim)', fontWeight: 500 }}>/ {totalItems}</span>
+          </div>
+          <div className="progress-track" style={{ height: '6px', marginBottom: '8px' }}>
+            <div className="progress-fill progress-fill-emerald" style={{ width: `${overallPercentage}%` }} />
+          </div>
+          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            {totalItems - masteredCount} topics remaining
+          </span>
+        </div>
+
+        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('tracker')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Phases Completed</span>
+            <Layers size={18} color="#22d3ee" />
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, fontFamily: 'var(--font-heading)', marginBottom: '6px' }}>
+            {completedPhasesCount} <span style={{ fontSize: '1rem', color: 'var(--text-dim)', fontWeight: 500 }}>/ {phaseStats.length}</span>
+          </div>
+          <div className="progress-track" style={{ height: '6px', marginBottom: '8px' }}>
+            <div className="progress-fill" style={{ width: `${Math.round((completedPhasesCount / Math.max(1, phaseStats.length)) * 100)}%` }} />
+          </div>
+          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            Active: Phase {activePhase?.id || 1} ({activePhase?.percent || 0}%)
+          </span>
+        </div>
+
+        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('roadmap')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Portfolio Projects</span>
+            <Rocket size={18} color="#a855f7" />
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, fontFamily: 'var(--font-heading)', marginBottom: '6px' }}>
+            {completedProjectsCount} <span style={{ fontSize: '1rem', color: 'var(--text-dim)', fontWeight: 500 }}>/ {projectsList.length}</span>
+          </div>
+          <div className="progress-track" style={{ height: '6px', marginBottom: '8px' }}>
+            <div className="progress-fill" style={{ width: `${Math.round((completedProjectsCount / Math.max(1, projectsList.length)) * 100)}%` }} />
+          </div>
+          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            Production platforms & capstone
+          </span>
+        </div>
+
+        <div className="glass-card" style={{ padding: '20px', cursor: 'pointer' }} onClick={() => setActiveTab('interviews')}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+            <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 600 }}>Interview Readiness</span>
+            <Target size={18} color="#f59e0b" />
+          </div>
+          <div style={{ fontSize: '1.85rem', fontWeight: 800, fontFamily: 'var(--font-heading)', marginBottom: '6px' }}>
+            {interviewPct}%
+          </div>
+          <div className="progress-track" style={{ height: '6px', marginBottom: '8px' }}>
+            <div className="progress-fill" style={{ width: `${interviewPct}%` }} />
+          </div>
+          <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>
+            {completedQuestions}/{allQuestions.length} Qs · {completedReadiness}/{readinessItems.length} checks
+          </span>
+        </div>
+      </section>
+
+      {/* Target Engineering Profile */}
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+        <div className="glass-panel" style={{ padding: '20px', borderTop: '2px solid var(--accent-cyan)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+            <Brain size={20} color="var(--accent-cyan)" />
+            <h3 style={{ fontSize: '1.05rem' }}>AI Systems</h3>
+          </div>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            LLM application architecture, inference, serving, LLMOps, evaluation, security and cost/performance engineering.
+          </p>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '20px', borderTop: '2px solid var(--accent-purple)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+            <Bot size={20} color="var(--accent-purple)" />
+            <h3 style={{ fontSize: '1.05rem' }}>Agentic AI</h3>
+          </div>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            Stateful agents, planning, tool use, MCP, multi-agent coordination, durable execution and human oversight.
+          </p>
+        </div>
+
+        <div className="glass-panel" style={{ padding: '20px', borderTop: '2px solid var(--accent-emerald)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
+            <Globe size={20} color="var(--accent-emerald)" />
+            <h3 style={{ fontSize: '1.05rem' }}>Distributed Systems</h3>
+          </div>
+          <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            Concurrency, messaging, consistency, fault tolerance, microservices, Kubernetes and cloud-native operations.
+          </p>
+        </div>
+      </section>
+
+      {/* 8-Phase Mastery Matrix */}
+      <section className="glass-panel" style={{ padding: '24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '18px' }}>
+          <div>
+            <h2 style={{ fontSize: '1.25rem' }}>8-Phase Mastery Matrix</h2>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+              Click any phase to jump directly into its topics and sub-concept checklist
+            </p>
+          </div>
+          <button className="btn btn-secondary" onClick={() => navigateToPhase('all')}>
+            View All 59 Topics <ArrowRight size={14} />
           </button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: '18px' }}>
-          {phaseStats.map((phase) => (
-            <div key={phase.id} className="glass-card" style={{ padding: '18px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.92rem', fontWeight: 600 }}>{phase.name}</span>
-                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--accent-cyan)' }}>{phase.percent}%</span>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '14px' }}>
+          {phaseStats.map(phase => {
+            const isComplete = phase.total > 0 && phase.mastered === phase.total;
+            return (
+              <div
+                key={phase.id}
+                className="glass-card"
+                onClick={() => navigateToPhase(phase.id)}
+                style={{
+                  padding: '16px 18px',
+                  cursor: 'pointer',
+                  borderLeft: `3px solid ${isComplete ? 'var(--accent-emerald)' : phase.percent > 0 ? 'var(--accent-cyan)' : 'var(--border-strong)'}`
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '0.74rem', color: 'var(--accent-cyan-light)', fontWeight: 600 }}>
+                    {phase.time.split('·')[0].trim()}
+                  </span>
+                  <span className={`badge ${isComplete ? 'badge-emerald' : 'badge-cyan'}`}>
+                    {phase.mastered}/{phase.total}
+                  </span>
+                </div>
+                <h4 style={{ fontSize: '0.98rem', marginBottom: '10px', lineHeight: 1.3 }}>
+                  {phase.id}. {phase.shortTitle}
+                </h4>
+                <div className="progress-track" style={{ height: '6px', marginBottom: '6px' }}>
+                  <div
+                    className={`progress-fill ${isComplete ? 'progress-fill-emerald' : ''}`}
+                    style={{ width: `${phase.percent}%` }}
+                  />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-dim)' }}>
+                  <span>{phase.percent}% complete</span>
+                  <span>{phase.inProgress > 0 ? `${phase.inProgress} active` : 'Open →'}</span>
+                </div>
               </div>
-              <div className="progress-track" style={{ marginBottom: '8px' }}>
-                <div className="progress-fill" style={{ width: `${phase.percent}%` }} />
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{phase.mastered} / {phase.total} Items Mastered</span>
-                <span>Phase {phase.id} of 9</span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-      </div>
+      </section>
+
+      {/* Bottom Split: Weekly Execution Plan + Next Up Topics */}
+      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+        {/* Weekly Plan */}
+        <div className="glass-panel" style={{ padding: '22px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Calendar size={18} color="var(--accent-cyan)" />
+              <h3 style={{ fontSize: '1.1rem' }}>Weekly Execution Plan</h3>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span className="badge badge-cyan">{weeklyDoneCount}/{weeklyPlan.length} days</span>
+              <button className="btn-icon" onClick={resetWeek} title="Reset weekly checks">
+                <RotateCcw size={14} />
+              </button>
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {weeklyPlan.map(row => {
+              const checked = !!weeklyChecks[row.day];
+              return (
+                <div
+                  key={row.day}
+                  onClick={() => toggleDay(row.day)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    padding: '10px 12px',
+                    borderRadius: '10px',
+                    background: checked ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.03)',
+                    border: `1px solid ${checked ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-color)'}`,
+                    cursor: 'pointer',
+                    transition: 'var(--transition)'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => {}}
+                      style={{ accentColor: 'var(--accent-emerald)', width: '16px', height: '16px', cursor: 'pointer' }}
+                    />
+                    <div>
+                      <div style={{ fontSize: '0.86rem', fontWeight: 600, color: checked ? '#6ee7b7' : 'var(--text-main)' }}>
+                        {row.day}
+                      </div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{row.focus}</div>
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '0.76rem', color: 'var(--accent-cyan-light)', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                    {row.target}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Next Up Recommended Topics */}
+        <div className="glass-panel" style={{ padding: '22px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Clock size={18} color="var(--accent-amber)" />
+                <h3 style={{ fontSize: '1.1rem' }}>Up Next in Your Roadmap</h3>
+              </div>
+              <span className="badge badge-golden">Focus Queue</span>
+            </div>
+
+            {nextTopics.length === 0 ? (
+              <div className="callout-emerald">
+                All 59 topics are mastered! Focus on shipping your remaining Portfolio Projects and drilling Interview Prep.
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {nextTopics.map(topic => {
+                  const s = itemsState[topic.id]?.status || 'not_started';
+                  return (
+                    <div
+                      key={topic.id}
+                      className="glass-card"
+                      onClick={() => navigateToPhase(topic.phaseId)}
+                      style={{ padding: '12px 14px', cursor: 'pointer' }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                        <span style={{ fontSize: '0.74rem', color: 'var(--accent-cyan-light)', fontWeight: 600 }}>
+                          Phase {topic.phaseId} · {topic.phaseTitle}
+                        </span>
+                        <span className={`status-pill status-${s}`} style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
+                          {s === 'in_progress' ? 'In Progress' : s === 'revision_needed' ? 'Revision' : 'Up Next'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.92rem', fontWeight: 600, marginBottom: '4px' }}>{topic.title}</div>
+                      <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                        {topic.description}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="callout-emerald" style={{ marginTop: '16px' }}>
+            <strong>Completion Rule:</strong> Tick a topic as Mastered only when you can explain it without notes, write a small implementation, identify failure modes, and discuss production trade-offs.
+          </div>
+        </div>
+      </section>
 
     </div>
   );
