@@ -19,7 +19,7 @@ button,input,select{font:inherit}a{color:#9db6ff}.shell{max-width:1440px;margin:
  <div class="eyebrow">Career engineering blueprint · 2026 edition</div>
  <h1>AI Systems +<br>Agentic AI + Distributed Systems</h1>
  <p>A practical, phase-wise preparation system for becoming a production-grade Senior / Staff / Principal AI Engineer. Learn the foundations, build real platforms, prepare for interviews and track every topic.</p>
- <div class="pills"><span class="pill">12-month core roadmap</span><span class="pill">8 learning phases</span><span class="pill">5 portfolio projects</span><span class="pill">Interview preparation</span><span class="pill">Local progress storage</span></div>
+ <div class="pills"><span class="pill">2-month intensive sprint</span><span class="pill">8 weekly phases</span><span class="pill">5 portfolio projects</span><span class="pill">Interview preparation</span><span class="pill">Local progress storage</span></div>
 </header>
 <div class="stats">
  <div class="stat"><strong id="overallPct">0%</strong><span>Overall topic completion</span></div>
@@ -70,7 +70,7 @@ button,input,select{font:inherit}a{color:#9db6ff}.shell{max-width:1440px;margin:
 </section>
 
 <section id="phases" class="section">
- <div class="section-head"><div><h2>Phase-wise detailed preparation</h2><p class="sub">12-month core plan · adapt the pace to your work schedule.</p></div><input class="search" id="topicSearch" placeholder="Search topics, concepts or tools…" style="max-width:280px"></div>
+ <div class="section-head"><div><h2>Phase-wise detailed preparation</h2><p class="sub">2-month full-time sprint (8 weeks) · 1 phase per week.</p></div><input class="search" id="topicSearch" placeholder="Search topics, concepts or tools…" style="max-width:280px"></div>
  <div id="phaseContainer"></div>
 </section>
 
@@ -137,15 +137,15 @@ button,input,select{font:inherit}a{color:#9db6ff}.shell{max-width:1440px;margin:
 </section>
 
 <section id="weekly" class="section">
- <div class="section-head"><div><h2>Weekly execution plan</h2><p class="sub">A sustainable 10–12 hour schedule alongside a full-time engineering job.</p></div></div>
+ <div class="section-head"><div><h2>Weekly execution plan</h2><p class="sub">An intensive ~45 hour/week full-time sprint schedule for the next 2 months.</p></div></div>
  <div class="card"><table class="table"><thead><tr><th>Day</th><th>Focus</th><th>Target</th></tr></thead><tbody>
-  <tr><td>Monday</td><td>Concepts and architecture reading</td><td>1.5 hours</td></tr>
-  <tr><td>Tuesday</td><td>Hands-on Python / Agentic AI implementation</td><td>1.5 hours</td></tr>
-  <tr><td>Wednesday</td><td>Distributed systems / Java backend</td><td>1.5 hours</td></tr>
-  <tr><td>Thursday</td><td>LLMOps / infrastructure lab</td><td>1.5 hours</td></tr>
-  <tr><td>Friday</td><td>System design and interview questions</td><td>1 hour</td></tr>
-  <tr><td>Saturday</td><td>Portfolio project implementation</td><td>3 hours</td></tr>
-  <tr><td>Sunday</td><td>Revision, notes, tests and progress review</td><td>1.5 hours</td></tr>
+  <tr><td>Monday</td><td>Concepts, architecture reading and deep-dive notes</td><td>6 hours</td></tr>
+  <tr><td>Tuesday</td><td>Hands-on Python / Agentic AI implementation</td><td>7 hours</td></tr>
+  <tr><td>Wednesday</td><td>Distributed systems / backend engineering</td><td>7 hours</td></tr>
+  <tr><td>Thursday</td><td>LLMOps, cloud and infrastructure lab</td><td>7 hours</td></tr>
+  <tr><td>Friday</td><td>System design and interview questions</td><td>6 hours</td></tr>
+  <tr><td>Saturday</td><td>Portfolio project implementation</td><td>8 hours</td></tr>
+  <tr><td>Sunday</td><td>Revision, flashcards, tests and progress review</td><td>4 hours</td></tr>
  </tbody></table></div>
 </section>
 
@@ -169,7 +169,7 @@ button,input,select{font:inherit}a{color:#9db6ff}.shell{max-width:1440px;margin:
 </div>
 <script>
 const roadmap = [
-{title:"Phase 1 · Core engineering foundations",time:"Month 1 · Strengthen the engineering base",goal:"Write production-quality Python services and reason about concurrency, APIs, databases and testing.",deliverable:"A tested asynchronous FastAPI service with authentication, persistence, background jobs, structured logs and CI.",topics:[
+{title:"Phase 1 · Core engineering foundations",time:"Week 1 · Days 1–7 · Strengthen the engineering base",goal:"Write production-quality Python services and reason about concurrency, APIs, databases and testing.",deliverable:"A tested asynchronous FastAPI service with authentication, persistence, background jobs, structured logs and CI.",topics:[
 ["Python for production systems","Typing, dataclasses, Pydantic models, iterators and generators, decorators, context managers, exceptions, packaging, virtual environments, dependency management, profiling and memory basics."],
 ["Async Python and concurrency","async/await, event loop, tasks, cancellation, asyncio queues, semaphores, thread pools, process pools, GIL implications, backpressure, timeouts, structured concurrency concepts and safe shared state."],
 ["API and backend engineering","REST design, HTTP semantics, pagination, validation, versioning, idempotency keys, rate limits, authentication, authorization, OAuth2/OIDC basics, API gateways, WebSockets and streaming responses."],
@@ -177,7 +177,7 @@ const roadmap = [
 ["Testing and software quality","Unit, integration, contract and end-to-end tests; pytest fixtures; mocks; property-based testing; test containers; static analysis; linting; type checking; coverage and regression tests."],
 ["Production readiness","Structured logging, correlation IDs, configuration management, secrets, health checks, graceful shutdown, retries, timeouts, error taxonomy, dependency pinning and secure coding."]
 ]},
-{title:"Phase 2 · LLM and RAG systems engineering",time:"Months 2–3 · Build grounded AI services",goal:"Understand model interaction and design reliable retrieval-augmented systems.",deliverable:"A production-style RAG service with ingestion, hybrid retrieval, evaluation, citations, access filters and tracing.",topics:[
+{title:"Phase 2 · LLM and RAG systems engineering",time:"Week 2 · Days 8–14 · Build grounded AI services",goal:"Understand model interaction and design reliable retrieval-augmented systems.",deliverable:"A production-style RAG service with ingestion, hybrid retrieval, evaluation, citations, access filters and tracing.",topics:[
 ["LLM fundamentals","Tokenization, context windows, next-token prediction, logits, sampling, temperature, top-p, system/user/tool messages, structured outputs, function calling, streaming and model limitations."],
 ["Embeddings and semantic retrieval","Embedding models, vector dimensions, cosine similarity, dot product, normalization, approximate nearest neighbours, HNSW, IVF, recall/latency trade-offs and embedding drift."],
 ["Document ingestion and chunking","File parsing, OCR concepts, layout-aware extraction, metadata, chunk boundaries, overlap, semantic chunking, table handling, deduplication, incremental ingestion and document versioning."],
@@ -186,7 +186,7 @@ const roadmap = [
 ["RAG evaluation","Golden datasets, retrieval precision/recall, MRR, NDCG, answer relevance, faithfulness, context precision/recall, human review, regression suites and offline/online evaluation."],
 ["Production RAG concerns","Prompt injection in retrieved content, tenant isolation, PII filtering, caching, rate limits, token budgets, freshness, observability, failure handling and cost monitoring."]
 ]},
-{title:"Phase 3 · Agentic AI engineering",time:"Months 4–5 · Design stateful autonomous workflows",goal:"Build agents that use tools safely, preserve state, recover from failures and meet measurable task objectives.",deliverable:"A multi-agent workflow with state persistence, tool permissions, approval gates, replay, tracing and task-level evaluation.",topics:[
+{title:"Phase 3 · Agentic AI engineering",time:"Week 3 · Days 15–21 · Design stateful autonomous workflows",goal:"Build agents that use tools safely, preserve state, recover from failures and meet measurable task objectives.",deliverable:"A multi-agent workflow with state persistence, tool permissions, approval gates, replay, tracing and task-level evaluation.",topics:[
 ["Agent foundations and patterns","ReAct, plan-and-execute, tool-using agents, reflection, critique loops, task decomposition, routing, supervisor patterns, workflow versus agent distinction and bounded autonomy."],
 ["Tool and function calling","JSON schemas, typed arguments, tool selection, validation, tool result contracts, retries, idempotent actions, timeout handling, tool errors, least privilege and audit logging."],
 ["LangGraph and state machines","Graph state, nodes, edges, conditional routing, reducers, cycles, checkpoints, persistence, interrupts, resumption, streaming, subgraphs, state schema evolution and deterministic workflow segments."],
@@ -196,7 +196,7 @@ const roadmap = [
 ["Human-in-the-loop and governance","Approval checkpoints, escalation, policy checks, action previews, reversible actions, audit trails, confidence thresholds, user confirmation and emergency stop."],
 ["Agent evaluation and reliability","Task success rate, step accuracy, tool selection accuracy, trajectory evaluation, judge models, deterministic tests, adversarial cases, replay, retry budgets and failure taxonomies."]
 ]},
-{title:"Phase 4 · Distributed systems and backend architecture",time:"Months 6–7 · Make AI workloads scalable",goal:"Design services that remain correct under concurrency, partial failure, load and network uncertainty.",deliverable:"An event-driven agent execution platform with Kafka, durable jobs, idempotency, retries, dead-letter queues and service-level metrics.",topics:[
+{title:"Phase 4 · Distributed systems and backend architecture",time:"Week 4 · Days 22–28 · Make AI workloads scalable",goal:"Design services that remain correct under concurrency, partial failure, load and network uncertainty.",deliverable:"An event-driven agent execution platform with Kafka, durable jobs, idempotency, retries, dead-letter queues and service-level metrics.",topics:[
 ["Distributed systems fundamentals","Processes versus threads, network partitions, partial failure, clocks, CAP theorem, consistency models, replication, quorum concepts, leader election and failure detectors."],
 ["Concurrency and coordination","Race conditions, locks, optimistic concurrency, distributed locks, leases, fencing tokens, atomic operations, compare-and-set, deadlocks and starvation."],
 ["Messaging and event-driven systems","Kafka topics, partitions, offsets, consumer groups, ordering, delivery semantics, at-most/at-least/exactly-once caveats, schema registry, outbox pattern and dead-letter queues."],
@@ -206,7 +206,7 @@ const roadmap = [
 ["Scalability and performance","Horizontal scaling, queues, throughput, p50/p95/p99 latency, load testing, bottleneck analysis, capacity planning, autoscaling signals and resource isolation."],
 ["System design practice","Requirements, APIs, data model, component diagram, sequence flows, bottleneck analysis, failure modes, security boundaries, cost estimates and trade-off communication."]
 ]},
-{title:"Phase 5 · Cloud-native AI infrastructure and LLMOps",time:"Months 8–9 · Operate models and platforms",goal:"Deploy and operate model-serving systems with measurable reliability, performance and cost.",deliverable:"A model gateway with multiple providers, self-hosted inference, routing, quotas, metrics, tracing and deployment automation.",topics:[
+{title:"Phase 5 · Cloud-native AI infrastructure and LLMOps",time:"Week 5 · Days 29–35 · Operate models and platforms",goal:"Deploy and operate model-serving systems with measurable reliability, performance and cost.",deliverable:"A model gateway with multiple providers, self-hosted inference, routing, quotas, metrics, tracing and deployment automation.",topics:[
 ["Containers and Kubernetes","Docker layers, image optimization, multi-stage builds, Kubernetes pods, deployments, services, ingress, config maps, secrets, probes, requests/limits, autoscaling, RBAC and namespaces."],
 ["Cloud architecture","AWS IAM, VPC, subnets, security groups, load balancers, object storage, managed databases, queues, secrets, KMS, private networking, high availability and disaster recovery."],
 ["Infrastructure as Code and CI/CD","Terraform providers/state/modules, remote state, drift, GitHub Actions, build/test/deploy pipelines, artifact registries, image scanning, GitOps, Helm and progressive delivery."],
@@ -216,7 +216,7 @@ const roadmap = [
 ["LLMOps lifecycle","Prompt/version management, model evaluation gates, dataset versioning, experiment tracking, model registry, deployment approvals, monitoring, drift and rollback."],
 ["GPU and capacity engineering","VRAM sizing, utilization, GPU scheduling, node pools, quota management, cold starts, capacity planning, cost per request and multi-tenant resource fairness."]
 ]},
-{title:"Phase 6 · Observability, evaluation, security and governance",time:"Month 10 · Make systems trustworthy",goal:"Measure system quality and protect agents, tools, data and models in production.",deliverable:"An AI observability and governance layer with traces, eval dashboards, policy enforcement, red-team tests and audit logs.",topics:[
+{title:"Phase 6 · Observability, evaluation, security and governance",time:"Week 6 · Days 36–42 · Make systems trustworthy",goal:"Measure system quality and protect agents, tools, data and models in production.",deliverable:"An AI observability and governance layer with traces, eval dashboards, policy enforcement, red-team tests and audit logs.",topics:[
 ["Observability fundamentals","Metrics, logs, traces, OpenTelemetry, trace/span context, correlation IDs, RED/USE methods, dashboards, alerting and service-level indicators."],
 ["LLM and agent tracing","Prompt/response traces, token usage, tool spans, agent trajectories, retrieval traces, latency attribution, sensitive-data redaction and trace sampling."],
 ["Evaluation operations","Golden test sets, online feedback, A/B tests, canary evaluation, judge calibration, evaluator agreement, regression thresholds and release gates."],
@@ -226,7 +226,7 @@ const roadmap = [
 ["Reliability and SRE","SLI/SLO/SLA, error budgets, incident management, runbooks, postmortems, capacity alerts, graceful degradation, disaster recovery and chaos testing."],
 ["Responsible AI and compliance","Data minimization, retention, consent, explainability, human oversight, model cards, risk assessment, auditability and applicable regulatory obligations."]
 ]},
-{title:"Phase 7 · Advanced ML, model adaptation and performance",time:"Month 11 · Understand the model layer",goal:"Gain enough ML depth to select, adapt, benchmark and optimize models intelligently.",deliverable:"A model comparison and adaptation study with reproducible evaluation and a deployed inference endpoint.",topics:[
+{title:"Phase 7 · Advanced ML, model adaptation and performance",time:"Week 7 · Days 43–49 · Understand the model layer",goal:"Gain enough ML depth to select, adapt, benchmark and optimize models intelligently.",deliverable:"A model comparison and adaptation study with reproducible evaluation and a deployed inference endpoint.",topics:[
 ["Mathematical foundations","Vectors, matrices, matrix multiplication, probability, distributions, expectation, variance, gradients, optimization and basic information theory."],
 ["Deep learning and transformers","Neural networks, loss functions, backpropagation, optimizers, attention, self-attention, positional encoding, transformer blocks and normalization."],
 ["PyTorch engineering","Tensors, autograd, modules, dataloaders, training loops, checkpoints, GPU placement, mixed precision and reproducibility."],
@@ -235,7 +235,7 @@ const roadmap = [
 ["Compression and optimization","Quantization formats, pruning concepts, distillation, KV-cache efficiency, memory bandwidth, batch sizing and inference profiling."],
 ["Multimodal systems","Image inputs, audio transcription/speech, video frame processing, structured outputs, multimodal embeddings and modality-specific evaluation."]
 ]},
-{title:"Phase 8 · Staff / Principal engineering and interview mastery",time:"Month 12 · Demonstrate technical leadership",goal:"Move from feature delivery to architecture ownership, cross-team influence and engineering strategy.",deliverable:"A polished capstone architecture, design document, operational runbook, demo, benchmark report and interview portfolio.",topics:[
+{title:"Phase 8 · Staff / Principal engineering and interview mastery",time:"Week 8 · Days 50–60 · Demonstrate technical leadership",goal:"Move from feature delivery to architecture ownership, cross-team influence and engineering strategy.",deliverable:"A polished capstone architecture, design document, operational runbook, demo, benchmark report and interview portfolio.",topics:[
 ["Architecture leadership","Architecture principles, quality attributes, ADRs, design reviews, interface standards, platform boundaries and technical roadmap ownership."],
 ["Principal-level system design","Multi-region architecture, multi-tenancy, control plane/data plane, fleet management, model routing, workload isolation, resilience and cost governance."],
 ["Technical decision-making","Build versus buy, vendor selection, migration strategy, risk analysis, technical debt, deprecation and long-term maintainability."],

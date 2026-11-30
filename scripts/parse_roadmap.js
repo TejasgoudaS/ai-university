@@ -219,7 +219,7 @@ if (sourcesSection) {
 const output = {
   source: 'ai_systems_agentic_ai_roadmap.html',
   title: 'AI Systems + Agentic AI + Distributed Systems',
-  subtitle: '12-Month Engineering Roadmap & Progress Tracker',
+  subtitle: '2-Month Intensive Sprint (8 Weeks) & Progress Tracker',
   generatedAt: new Date().toISOString(),
   totalSections: sections.length,
   totalItemsCount,

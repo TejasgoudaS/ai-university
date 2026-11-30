@@ -1,8 +1,8 @@
 {
   "source": "ai_systems_agentic_ai_roadmap.html",
   "title": "AI Systems + Agentic AI + Distributed Systems",
-  "subtitle": "12-Month Engineering Roadmap & Progress Tracker",
-  "generatedAt": "2026-11-30T14:17:28.972Z",
+  "subtitle": "2-Month Intensive Sprint (8 Weeks) & Progress Tracker",
+  "generatedAt": "2026-11-30T17:22:51.487Z",
   "totalSections": 8,
   "totalItemsCount": 59,
   "phases": [
@@ -10,7 +10,7 @@
       "id": 1,
       "name": "Phase 1 · Core engineering foundations",
       "shortTitle": "Core engineering foundations",
-      "time": "Month 1 · Strengthen the engineering base",
+      "time": "Week 1 · Days 1–7 · Strengthen the engineering base",
       "goal": "Write production-quality Python services and reason about concurrency, APIs, databases and testing.",
       "deliverable": "A tested asynchronous FastAPI service with authentication, persistence, background jobs, structured logs and CI.",
       "topicCount": 6
@@ -19,7 +19,7 @@
       "id": 2,
       "name": "Phase 2 · LLM and RAG systems engineering",
       "shortTitle": "LLM and RAG systems engineering",
-      "time": "Months 2–3 · Build grounded AI services",
+      "time": "Week 2 · Days 8–14 · Build grounded AI services",
       "goal": "Understand model interaction and design reliable retrieval-augmented systems.",
       "deliverable": "A production-style RAG service with ingestion, hybrid retrieval, evaluation, citations, access filters and tracing.",
       "topicCount": 7
@@ -28,7 +28,7 @@
       "id": 3,
       "name": "Phase 3 · Agentic AI engineering",
       "shortTitle": "Agentic AI engineering",
-      "time": "Months 4–5 · Design stateful autonomous workflows",
+      "time": "Week 3 · Days 15–21 · Design stateful autonomous workflows",
       "goal": "Build agents that use tools safely, preserve state, recover from failures and meet measurable task objectives.",
       "deliverable": "A multi-agent workflow with state persistence, tool permissions, approval gates, replay, tracing and task-level evaluation.",
       "topicCount": 8
@@ -37,7 +37,7 @@
       "id": 4,
       "name": "Phase 4 · Distributed systems and backend architecture",
       "shortTitle": "Distributed systems and backend architecture",
-      "time": "Months 6–7 · Make AI workloads scalable",
+      "time": "Week 4 · Days 22–28 · Make AI workloads scalable",
       "goal": "Design services that remain correct under concurrency, partial failure, load and network uncertainty.",
       "deliverable": "An event-driven agent execution platform with Kafka, durable jobs, idempotency, retries, dead-letter queues and service-level metrics.",
       "topicCount": 8
@@ -46,7 +46,7 @@
       "id": 5,
       "name": "Phase 5 · Cloud-native AI infrastructure and LLMOps",
       "shortTitle": "Cloud-native AI infrastructure and LLMOps",
-      "time": "Months 8–9 · Operate models and platforms",
+      "time": "Week 5 · Days 29–35 · Operate models and platforms",
       "goal": "Deploy and operate model-serving systems with measurable reliability, performance and cost.",
       "deliverable": "A model gateway with multiple providers, self-hosted inference, routing, quotas, metrics, tracing and deployment automation.",
       "topicCount": 8
@@ -55,7 +55,7 @@
       "id": 6,
       "name": "Phase 6 · Observability, evaluation, security and governance",
       "shortTitle": "Observability, evaluation, security and governance",
-      "time": "Month 10 · Make systems trustworthy",
+      "time": "Week 6 · Days 36–42 · Make systems trustworthy",
       "goal": "Measure system quality and protect agents, tools, data and models in production.",
       "deliverable": "An AI observability and governance layer with traces, eval dashboards, policy enforcement, red-team tests and audit logs.",
       "topicCount": 8
@@ -64,7 +64,7 @@
       "id": 7,
       "name": "Phase 7 · Advanced ML, model adaptation and performance",
       "shortTitle": "Advanced ML, model adaptation and performance",
-      "time": "Month 11 · Understand the model layer",
+      "time": "Week 7 · Days 43–49 · Understand the model layer",
       "goal": "Gain enough ML depth to select, adapt, benchmark and optimize models intelligently.",
       "deliverable": "A model comparison and adaptation study with reproducible evaluation and a deployed inference endpoint.",
       "topicCount": 7
@@ -73,7 +73,7 @@
       "id": 8,
       "name": "Phase 8 · Staff / Principal engineering and interview mastery",
       "shortTitle": "Staff / Principal engineering and interview mastery",
-      "time": "Month 12 · Demonstrate technical leadership",
+      "time": "Week 8 · Days 50–60 · Demonstrate technical leadership",
       "goal": "Move from feature delivery to architecture ownership, cross-team influence and engineering strategy.",
       "deliverable": "A polished capstone architecture, design document, operational runbook, demo, benchmark report and interview portfolio.",
       "topicCount": 7
@@ -85,7 +85,7 @@
       "num": 1,
       "title": "Core engineering foundations",
       "fullTitle": "Phase 1 · Core engineering foundations",
-      "time": "Month 1 · Strengthen the engineering base",
+      "time": "Week 1 · Days 1–7 · Strengthen the engineering base",
       "goal": "Write production-quality Python services and reason about concurrency, APIs, databases and testing.",
       "deliverable": "A tested asynchronous FastAPI service with authentication, persistence, background jobs, structured logs and CI.",
       "phase": 1,
@@ -226,7 +226,7 @@
       "num": 2,
       "title": "LLM and RAG systems engineering",
       "fullTitle": "Phase 2 · LLM and RAG systems engineering",
-      "time": "Months 2–3 · Build grounded AI services",
+      "time": "Week 2 · Days 8–14 · Build grounded AI services",
       "goal": "Understand model interaction and design reliable retrieval-augmented systems.",
       "deliverable": "A production-style RAG service with ingestion, hybrid retrieval, evaluation, citations, access filters and tracing.",
       "phase": 2,
@@ -376,7 +376,7 @@
       "num": 3,
       "title": "Agentic AI engineering",
       "fullTitle": "Phase 3 · Agentic AI engineering",
-      "time": "Months 4–5 · Design stateful autonomous workflows",
+      "time": "Week 3 · Days 15–21 · Design stateful autonomous workflows",
       "goal": "Build agents that use tools safely, preserve state, recover from failures and meet measurable task objectives.",
       "deliverable": "A multi-agent workflow with state persistence, tool permissions, approval gates, replay, tracing and task-level evaluation.",
       "phase": 3,
@@ -546,7 +546,7 @@
       "num": 4,
       "title": "Distributed systems and backend architecture",
       "fullTitle": "Phase 4 · Distributed systems and backend architecture",
-      "time": "Months 6–7 · Make AI workloads scalable",
+      "time": "Week 4 · Days 22–28 · Make AI workloads scalable",
       "goal": "Design services that remain correct under concurrency, partial failure, load and network uncertainty.",
       "deliverable": "An event-driven agent execution platform with Kafka, durable jobs, idempotency, retries, dead-letter queues and service-level metrics.",
       "phase": 4,
@@ -710,7 +710,7 @@
       "num": 5,
       "title": "Cloud-native AI infrastructure and LLMOps",
       "fullTitle": "Phase 5 · Cloud-native AI infrastructure and LLMOps",
-      "time": "Months 8–9 · Operate models and platforms",
+      "time": "Week 5 · Days 29–35 · Operate models and platforms",
       "goal": "Deploy and operate model-serving systems with measurable reliability, performance and cost.",
       "deliverable": "A model gateway with multiple providers, self-hosted inference, routing, quotas, metrics, tracing and deployment automation.",
       "phase": 5,
@@ -879,7 +879,7 @@
       "num": 6,
       "title": "Observability, evaluation, security and governance",
       "fullTitle": "Phase 6 · Observability, evaluation, security and governance",
-      "time": "Month 10 · Make systems trustworthy",
+      "time": "Week 6 · Days 36–42 · Make systems trustworthy",
       "goal": "Measure system quality and protect agents, tools, data and models in production.",
       "deliverable": "An AI observability and governance layer with traces, eval dashboards, policy enforcement, red-team tests and audit logs.",
       "phase": 6,
@@ -1034,7 +1034,7 @@
       "num": 7,
       "title": "Advanced ML, model adaptation and performance",
       "fullTitle": "Phase 7 · Advanced ML, model adaptation and performance",
-      "time": "Month 11 · Understand the model layer",
+      "time": "Week 7 · Days 43–49 · Understand the model layer",
       "goal": "Gain enough ML depth to select, adapt, benchmark and optimize models intelligently.",
       "deliverable": "A model comparison and adaptation study with reproducible evaluation and a deployed inference endpoint.",
       "phase": 7,
@@ -1168,7 +1168,7 @@
       "num": 8,
       "title": "Staff / Principal engineering and interview mastery",
       "fullTitle": "Phase 8 · Staff / Principal engineering and interview mastery",
-      "time": "Month 12 · Demonstrate technical leadership",
+      "time": "Week 8 · Days 50–60 · Demonstrate technical leadership",
       "goal": "Move from feature delivery to architecture ownership, cross-team influence and engineering strategy.",
       "deliverable": "A polished capstone architecture, design document, operational runbook, demo, benchmark report and interview portfolio.",
       "phase": 8,
@@ -1743,38 +1743,38 @@
   "weeklyPlan": [
     {
       "day": "Monday",
-      "focus": "Concepts and architecture reading",
-      "target": "1.5 hours"
+      "focus": "Concepts, architecture reading and deep-dive notes",
+      "target": "6 hours"
     },
     {
       "day": "Tuesday",
       "focus": "Hands-on Python / Agentic AI implementation",
-      "target": "1.5 hours"
+      "target": "7 hours"
     },
     {
       "day": "Wednesday",
-      "focus": "Distributed systems / Java backend",
-      "target": "1.5 hours"
+      "focus": "Distributed systems / backend engineering",
+      "target": "7 hours"
     },
     {
       "day": "Thursday",
-      "focus": "LLMOps / infrastructure lab",
-      "target": "1.5 hours"
+      "focus": "LLMOps, cloud and infrastructure lab",
+      "target": "7 hours"
     },
     {
       "day": "Friday",
       "focus": "System design and interview questions",
-      "target": "1 hour"
+      "target": "6 hours"
     },
     {
       "day": "Saturday",
       "focus": "Portfolio project implementation",
-      "target": "3 hours"
+      "target": "8 hours"
     },
     {
       "day": "Sunday",
-      "focus": "Revision, notes, tests and progress review",
-      "target": "1.5 hours"
+      "focus": "Revision, flashcards, tests and progress review",
+      "target": "4 hours"
     }
   ],
   "sources": [

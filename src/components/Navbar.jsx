@@ -95,7 +95,7 @@ export default function Navbar({
               AI Systems & Agentic AI
             </h2>
             <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              12-Month Staff / Principal Roadmap
+              2-Month (8-Week) Intensive Sprint
             </p>
           </div>
         </div>

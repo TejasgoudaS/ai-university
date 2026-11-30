@@ -182,15 +182,15 @@ export default function RoadmapView({ checklistData, progressState, updateProgre
         </div>
       </section>
 
-      {/* 8-Phase 12-Month Sequential Roadmap */}
+      {/* 8-Phase 2-Month Intensive Roadmap */}
       <section>
         <div className="glass-panel" style={{ padding: '22px 28px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-            <span className="badge badge-cyan"><Layers size={12} /> 12-Month Sequence</span>
+            <span className="badge badge-cyan"><Layers size={12} /> 2-Month Intensive Sprint</span>
           </div>
-          <h2 style={{ fontSize: '1.5rem', marginBottom: '4px' }}>8-Phase Engineering Timeline</h2>
+          <h2 style={{ fontSize: '1.5rem', marginBottom: '4px' }}>8-Week Engineering Timeline (1 Phase / Week)</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
-            Follow phases in order; complete each phase deliverable before moving forward.
+            Full-time 2-month sprint: complete 1 phase per week and ship its deliverable before advancing.
           </p>
         </div>
 
