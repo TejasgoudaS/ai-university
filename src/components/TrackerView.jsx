@@ -14,6 +14,7 @@ import {
   Filter
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import SubConceptModal from './SubConceptModal.jsx';
 
 const STATUS_OPTIONS = [
   { value: 'not_started', label: 'Not Started' },
@@ -44,6 +45,7 @@ export default function TrackerView({
   const [selectedStatus, setSelectedStatus] = useState('all');
   const [collapsedPhases, setCollapsedPhases] = useState({});
   const [activeTopicModal, setActiveTopicModal] = useState(null);
+  const [activeSubConceptModal, setActiveSubConceptModal] = useState(null);
 
   const itemsState = progressState.items || {};
   const subConceptsState = progressState.subConcepts || {};
@@ -452,15 +454,44 @@ export default function TrackerView({
                             {concepts.map((concept, cIdx) => {
                               const isConceptChecked = !!subConceptsState[`${topic.id}::${cIdx}`];
                               return (
-                                <button
+                                <div
                                   key={cIdx}
-                                  type="button"
+                                  role="button"
+                                  tabIndex={0}
                                   className={`concept-chip ${isConceptChecked ? 'checked' : ''}`}
-                                  onClick={() => toggleSubConcept(topic.id, cIdx)}
+                                  onClick={() => setActiveSubConceptModal({ topic, conceptIndex: cIdx })}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      setActiveSubConceptModal({ topic, conceptIndex: cIdx });
+                                    }
+                                  }}
+                                  title={`Click to open full guide for ${concept}`}
                                 >
-                                  {isConceptChecked && <Check size={12} />}
-                                  {concept}
-                                </button>
+                                  <span
+                                    role="checkbox"
+                                    aria-checked={isConceptChecked}
+                                    title={isConceptChecked ? 'Mark unmastered' : 'Mark mastered'}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      toggleSubConcept(topic.id, cIdx);
+                                    }}
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'center',
+                                      width: '15px',
+                                      height: '15px',
+                                      borderRadius: '4px',
+                                      border: `1px solid ${isConceptChecked ? '#10b981' : 'rgba(148,163,184,0.45)'}`,
+                                      background: isConceptChecked ? 'rgba(16,185,129,0.28)' : 'transparent',
+                                      flexShrink: 0
+                                    }}
+                                  >
+                                    {isConceptChecked && <Check size={11} />}
+                                  </span>
+                                  <span>{concept}</span>
+                                </div>
                               );
                             })}
                           </div>
@@ -535,15 +566,43 @@ export default function TrackerView({
                   {(activeTopicModal.concepts || []).map((concept, idx) => {
                     const checked = !!subConceptsState[`${activeTopicModal.id}::${idx}`];
                     return (
-                      <button
+                      <div
                         key={idx}
-                        type="button"
+                        role="button"
+                        tabIndex={0}
                         className={`concept-chip ${checked ? 'checked' : ''}`}
-                        onClick={() => toggleSubConcept(activeTopicModal.id, idx)}
+                        onClick={() => setActiveSubConceptModal({ topic: activeTopicModal, conceptIndex: idx })}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setActiveSubConceptModal({ topic: activeTopicModal, conceptIndex: idx });
+                          }
+                        }}
+                        title={`Click to open full guide for ${concept}`}
                       >
-                        {checked && <Check size={12} />}
-                        {concept}
-                      </button>
+                        <span
+                          role="checkbox"
+                          aria-checked={checked}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleSubConcept(activeTopicModal.id, idx);
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '15px',
+                            height: '15px',
+                            borderRadius: '4px',
+                            border: `1px solid ${checked ? '#10b981' : 'rgba(148,163,184,0.45)'}`,
+                            background: checked ? 'rgba(16,185,129,0.28)' : 'transparent',
+                            flexShrink: 0
+                          }}
+                        >
+                          {checked && <Check size={11} />}
+                        </span>
+                        <span>{concept}</span>
+                      </div>
                     );
                   })}
                 </div>
@@ -627,6 +686,20 @@ export default function TrackerView({
           </div>,
           document.body
         )}
+      {/* Sub-Concept Full Learning Guide Modal */}
+      <SubConceptModal
+        modalState={activeSubConceptModal}
+        onClose={() => setActiveSubConceptModal(null)}
+        onSelectIndex={(newIdx) =>
+          setActiveSubConceptModal(prev => (prev ? { ...prev, conceptIndex: newIdx } : null))
+        }
+        isChecked={
+          activeSubConceptModal
+            ? !!subConceptsState[`${activeSubConceptModal.topic.id}::${activeSubConceptModal.conceptIndex}`]
+            : false
+        }
+        onToggleChecked={toggleSubConcept}
+      />
     </div>
   );
 }
