@@ -289,7 +289,7 @@ export default function TrackerView({
                 <div
                   style={{
                     padding: '20px 24px',
-                    background: 'linear-gradient(95deg, rgba(24, 42, 78, 0.85), rgba(16, 36, 54, 0.85))',
+                    background: 'rgba(255, 255, 255, 0.025)',
                     borderBottom: '1px solid var(--border-color)'
                   }}
                 >
@@ -356,8 +356,8 @@ export default function TrackerView({
                           style={{
                             padding: '16px 18px',
                             borderRadius: 'var(--radius-md)',
-                            background: status === 'mastered' ? 'rgba(16, 185, 129, 0.07)' : 'rgba(11, 17, 34, 0.72)',
-                            border: `1px solid ${status === 'mastered' ? 'rgba(16, 185, 129, 0.35)' : 'var(--border-color)'}`,
+                            background: status === 'mastered' ? 'rgba(16, 185, 129, 0.045)' : 'rgba(255, 255, 255, 0.018)',
+                            border: `1px solid ${status === 'mastered' ? 'rgba(16, 185, 129, 0.25)' : 'var(--border-color)'}`,
                             transition: 'var(--transition)'
                           }}
                         >

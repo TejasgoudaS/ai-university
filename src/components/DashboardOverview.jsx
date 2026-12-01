@@ -125,8 +125,8 @@ export default function DashboardOverview({
         className="glass-panel"
         style={{
           padding: '28px 32px',
-          background: 'linear-gradient(125deg, rgba(16, 28, 56, 0.92), rgba(14, 34, 48, 0.88))',
-          border: '1px solid rgba(56, 189, 248, 0.22)',
+          background: 'linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(17, 17, 21, 1) 100%)',
+          border: '1px solid var(--border-strong)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',

@@ -88,13 +88,13 @@ export default function SubConceptModal({
         className="glass-panel animate-fade-in"
         style={{
           width: '100%',
-          maxWidth: '980px',
-          maxHeight: '92vh',
+          maxWidth: '960px',
+          maxHeight: '90vh',
           display: 'flex',
           flexDirection: 'column',
           background: 'var(--bg-drawer)',
-          border: '1px solid var(--border-glow)',
-          boxShadow: '0 24px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(34, 211, 238, 0.14)',
+          border: '1px solid var(--border-strong)',
+          boxShadow: '0 24px 64px rgba(0, 0, 0, 0.8)',
           overflow: 'hidden'
         }}
         onClick={(e) => e.stopPropagation()}
@@ -103,8 +103,8 @@ export default function SubConceptModal({
         <div
           style={{
             padding: '20px 26px',
-            background: 'linear-gradient(95deg, rgba(16, 28, 56, 0.96), rgba(11, 22, 42, 0.96))',
-            borderBottom: '1px solid var(--border-strong)',
+            background: 'rgba(255, 255, 255, 0.025)',
+            borderBottom: '1px solid var(--border-color)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
@@ -160,10 +160,11 @@ export default function SubConceptModal({
           {/* 1. Plain-English Intuition */}
           <section
             style={{
-              padding: '18px 20px',
-              borderRadius: '14px',
-              background: 'linear-gradient(135deg, rgba(34, 211, 238, 0.09), rgba(99, 102, 241, 0.08))',
-              border: '1px solid rgba(34, 211, 238, 0.28)'
+              padding: '16px 20px',
+              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.025)',
+              border: '1px solid var(--border-color)',
+              borderLeft: '3px solid #f59e0b'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
@@ -192,19 +193,19 @@ export default function SubConceptModal({
           {guide.howItWorks && guide.howItWorks.length > 0 && (
             <section
               style={{
-                padding: '18px 20px',
-                borderRadius: '14px',
-                background: 'rgba(15, 23, 42, 0.72)',
+                padding: '16px 20px',
+                borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.02)',
                 border: '1px solid var(--border-color)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <Layers size={17} color="#a855f7" />
-                <h3 style={{ fontSize: '1rem', color: '#e9d5ff' }}>How It Works (Step-by-Step)</h3>
+                <Layers size={16} color="#a1a1aa" />
+                <h3 style={{ fontSize: '0.96rem', color: '#fafafa' }}>How It Works (Step-by-Step)</h3>
               </div>
-              <ol style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '9px' }}>
+              <ol style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {guide.howItWorks.map((step, i) => (
-                  <li key={i} style={{ fontSize: '0.92rem', color: '#cbd5e1', lineHeight: 1.6 }}>
+                  <li key={i} style={{ fontSize: '0.9rem', color: '#d4d4d8', lineHeight: 1.6 }}>
                     {step}
                   </li>
                 ))}
@@ -216,16 +217,16 @@ export default function SubConceptModal({
           <section
             style={{
               padding: '18px 20px',
-              borderRadius: '14px',
-              background: 'rgba(11, 17, 34, 0.85)',
-              border: '1px solid var(--border-strong)'
+              borderRadius: '10px',
+              background: 'rgba(255, 255, 255, 0.02)',
+              border: '1px solid var(--border-color)'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <BookOpen size={17} color="#38bdf8" />
-              <h3 style={{ fontSize: '1rem', color: '#ffffff' }}>Complete Technical Deep Dive</h3>
+              <BookOpen size={16} color="#a1a1aa" />
+              <h3 style={{ fontSize: '0.96rem', color: '#fafafa' }}>Complete Technical Deep Dive</h3>
             </div>
-            <div style={{ fontSize: '0.93rem', color: '#cbd5e1', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
+            <div style={{ fontSize: '0.91rem', color: '#d4d4d8', lineHeight: 1.75, whiteSpace: 'pre-line' }}>
               {guide.deepDive}
             </div>
           </section>
@@ -235,8 +236,8 @@ export default function SubConceptModal({
             <section>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <Code2 size={17} color="#10b981" />
-                  <h3 style={{ fontSize: '1rem', color: '#6ee7b7' }}>
+                  <Code2 size={16} color="#10b981" />
+                  <h3 style={{ fontSize: '0.96rem', color: '#fafafa' }}>
                     {guide.codeExample.title || 'Production Example'}
                   </h3>
                   {guide.codeExample.language && (
@@ -260,28 +261,28 @@ export default function SubConceptModal({
 
           {/* 6. Trade-offs & Common Pitfalls */}
           {guide.tradeoffs && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '14px' }}>
               <section
                 style={{
                   padding: '16px 18px',
-                  borderRadius: '14px',
-                  background: 'rgba(16, 185, 129, 0.07)',
-                  border: '1px solid rgba(16, 185, 129, 0.25)'
+                  borderRadius: '10px',
+                  background: 'rgba(16, 185, 129, 0.04)',
+                  border: '1px solid rgba(16, 185, 129, 0.2)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                  <Scale size={16} color="#10b981" />
-                  <h4 style={{ fontSize: '0.95rem', color: '#6ee7b7' }}>Strengths &amp; Trade-Offs</h4>
+                  <Scale size={15} color="#10b981" />
+                  <h4 style={{ fontSize: '0.92rem', color: '#6ee7b7' }}>Strengths &amp; Trade-Offs</h4>
                 </div>
                 <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {(guide.tradeoffs.pros || []).map((p, i) => (
-                    <li key={`p-${i}`} style={{ fontSize: '0.88rem', color: '#d1fae5', lineHeight: 1.55 }}>
-                      <strong>Pro:</strong> {p}
+                    <li key={`p-${i}`} style={{ fontSize: '0.87rem', color: '#d4d4d8', lineHeight: 1.55 }}>
+                      <strong style={{ color: '#6ee7b7' }}>Pro:</strong> {p}
                     </li>
                   ))}
                   {(guide.tradeoffs.cons || []).map((c, i) => (
-                    <li key={`c-${i}`} style={{ fontSize: '0.88rem', color: '#fde68a', lineHeight: 1.55 }}>
-                      <strong>Trade-off:</strong> {c}
+                    <li key={`c-${i}`} style={{ fontSize: '0.87rem', color: '#d4d4d8', lineHeight: 1.55 }}>
+                      <strong style={{ color: '#fbbf24' }}>Trade-off:</strong> {c}
                     </li>
                   ))}
                 </ul>
@@ -290,18 +291,18 @@ export default function SubConceptModal({
               <section
                 style={{
                   padding: '16px 18px',
-                  borderRadius: '14px',
-                  background: 'rgba(244, 63, 94, 0.07)',
-                  border: '1px solid rgba(244, 63, 94, 0.25)'
+                  borderRadius: '10px',
+                  background: 'rgba(244, 63, 94, 0.04)',
+                  border: '1px solid rgba(244, 63, 94, 0.2)'
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                  <AlertTriangle size={16} color="#f43f5e" />
-                  <h4 style={{ fontSize: '0.95rem', color: '#fda4af' }}>Common Production Pitfalls</h4>
+                  <AlertTriangle size={15} color="#f43f5e" />
+                  <h4 style={{ fontSize: '0.92rem', color: '#fda4af' }}>Common Production Pitfalls</h4>
                 </div>
                 <ul style={{ paddingLeft: '18px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   {(guide.tradeoffs.pitfalls || []).map((pit, i) => (
-                    <li key={i} style={{ fontSize: '0.88rem', color: '#fecdd3', lineHeight: 1.55 }}>
+                    <li key={i} style={{ fontSize: '0.87rem', color: '#d4d4d8', lineHeight: 1.55 }}>
                       {pit}
                     </li>
                   ))}
@@ -314,24 +315,24 @@ export default function SubConceptModal({
           {guide.interviewQA && guide.interviewQA.length > 0 && (
             <section
               style={{
-                padding: '18px 20px',
-                borderRadius: '14px',
-                background: 'rgba(168, 85, 247, 0.08)',
-                border: '1px solid rgba(168, 85, 247, 0.28)'
+                padding: '16px 20px',
+                borderRadius: '10px',
+                background: 'rgba(255, 255, 255, 0.02)',
+                border: '1px solid var(--border-color)'
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-                <MessageSquareQuote size={17} color="#d8b4fe" />
-                <h3 style={{ fontSize: '1rem', color: '#e9d5ff' }}>Senior / Staff Interview Q&amp;A</h3>
+                <MessageSquareQuote size={16} color="#a5b4fc" />
+                <h3 style={{ fontSize: '0.96rem', color: '#fafafa' }}>Senior / Staff Interview Q&amp;A</h3>
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {guide.interviewQA.map((item, i) => (
-                  <div key={i} style={{ borderLeft: '3px solid #a855f7', paddingLeft: '12px' }}>
-                    <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#f3e8ff', marginBottom: '4px' }}>
+                  <div key={i} style={{ borderLeft: '2px solid rgba(129, 140, 248, 0.5)', paddingLeft: '12px' }}>
+                    <div style={{ fontSize: '0.89rem', fontWeight: 600, color: '#f4f4f5', marginBottom: '4px' }}>
                       Q: {item.q}
                     </div>
-                    <div style={{ fontSize: '0.88rem', color: '#cbd5e1', lineHeight: 1.6 }}>
-                      <strong>A:</strong> {item.a}
+                    <div style={{ fontSize: '0.87rem', color: '#a1a1aa', lineHeight: 1.6 }}>
+                      <strong style={{ color: '#d4d4d8' }}>A:</strong> {item.a}
                     </div>
                   </div>
                 ))}
@@ -344,7 +345,7 @@ export default function SubConceptModal({
         <div
           style={{
             padding: '14px 26px',
-            background: 'rgba(6, 9, 19, 0.96)',
+            background: 'rgba(9, 9, 11, 0.96)',
             borderTop: '1px solid var(--border-color)',
             display: 'flex',
             justifyContent: 'space-between',

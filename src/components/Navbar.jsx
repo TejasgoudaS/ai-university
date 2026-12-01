@@ -74,28 +74,28 @@ export default function Navbar({
         {/* Brand */}
         <div
           onClick={() => setActiveTab('overview')}
-          style={{ display: 'flex', alignItems: 'center', gap: '11px', cursor: 'pointer' }}
+          style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}
         >
           <div
             style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '11px',
-              background: 'linear-gradient(135deg, #06b6d4, #6366f1)',
+              width: '34px',
+              height: '34px',
+              borderRadius: '9px',
+              background: '#18181b',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
               display: 'flex',
               alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: '0 0 18px rgba(34, 211, 238, 0.35)'
+              justifyContent: 'center'
             }}
           >
-            <Cpu size={20} color="#ffffff" />
+            <Cpu size={17} color="#fafafa" />
           </div>
           <div>
-            <h2 style={{ fontSize: '1.1rem', lineHeight: 1.15 }} className="gradient-text">
-              AI Systems & Agentic AI
+            <h2 style={{ fontSize: '0.96rem', fontWeight: 600, lineHeight: 1.15, color: '#fafafa' }}>
+              AI Systems &amp; Agentic AI
             </h2>
-            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              2-Month (8-Week) Intensive Sprint
+            <p style={{ fontSize: '0.71rem', color: 'var(--text-dim)' }}>
+              8-Week Engineering Workbench
             </p>
           </div>
         </div>
@@ -157,18 +157,41 @@ export default function Navbar({
           )}
         </div>
 
-        {/* Navigation Tabs */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        {/* Segmented Navigation Tabs */}
+        <nav
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '2px',
+            flexWrap: 'wrap',
+            background: 'rgba(255, 255, 255, 0.025)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '9px',
+            padding: '3px'
+          }}
+        >
           {navItems.map(({ id, label, icon: Icon }) => {
             const isActive = activeTab === id;
             return (
               <button
                 key={id}
-                className={`btn ${isActive ? 'btn-primary' : 'btn-secondary'}`}
                 onClick={() => setActiveTab(id)}
-                style={{ padding: '7px 13px', fontSize: '0.82rem' }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  fontSize: '0.8rem',
+                  fontWeight: isActive ? 600 : 500,
+                  borderRadius: '6px',
+                  border: 'none',
+                  cursor: 'pointer',
+                  transition: 'var(--transition)',
+                  background: isActive ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+                  color: isActive ? '#ffffff' : 'var(--text-muted)'
+                }}
               >
-                <Icon size={15} />
+                <Icon size={14} />
                 {label}
               </button>
             );
@@ -176,36 +199,38 @@ export default function Navbar({
         </nav>
 
         {/* Status Pills & Sync */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div
             title="Study Streak"
             style={{
               display: 'flex',
               alignItems: 'center',
               gap: '5px',
-              background: 'rgba(245, 158, 11, 0.12)',
-              border: '1px solid rgba(245, 158, 11, 0.3)',
-              padding: '5px 11px',
-              borderRadius: '9999px',
-              fontSize: '0.8rem',
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: '1px solid var(--border-color)',
+              padding: '5px 10px',
+              borderRadius: '6px',
+              fontSize: '0.78rem',
               color: '#fbbf24',
-              fontWeight: 600
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums'
             }}
           >
-            <Flame size={14} color="#f59e0b" fill="#f59e0b" />
+            <Flame size={13} color="#f59e0b" fill="#f59e0b" />
             <span>{streak}d</span>
           </div>
 
           <div
             title={`${masteredCount} of ${totalItems} topics mastered`}
             style={{
-              background: 'rgba(34, 211, 238, 0.1)',
-              border: '1px solid rgba(34, 211, 238, 0.3)',
-              padding: '5px 12px',
-              borderRadius: '9999px',
-              fontSize: '0.8rem',
-              color: 'var(--accent-cyan-light)',
-              fontWeight: 700
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: '1px solid var(--border-color)',
+              padding: '5px 10px',
+              borderRadius: '6px',
+              fontSize: '0.78rem',
+              color: 'var(--text-main)',
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums'
             }}
           >
             {completionPercentage}% · {masteredCount}/{totalItems}
@@ -215,9 +240,9 @@ export default function Navbar({
             className="btn btn-secondary"
             onClick={openSyncModal}
             title="Mobile QR, Cloud Sync & JSON Backup"
-            style={{ padding: '7px 12px', fontSize: '0.82rem' }}
+            style={{ padding: '6px 11px', fontSize: '0.78rem' }}
           >
-            <Smartphone size={15} color="var(--accent-cyan)" />
+            <Smartphone size={14} color="var(--text-muted)" />
             Sync
           </button>
         </div>

@@ -494,9 +494,9 @@ export default function ConceptDiagram({ diagramType, title, steps = [] }) {
   return (
     <div
       style={{
-        background: 'rgba(4, 7, 17, 0.9)',
-        border: '1px solid rgba(56, 189, 248, 0.25)',
-        borderRadius: '14px',
+        background: '#0a0a0d',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        borderRadius: '10px',
         padding: '16px',
         display: 'flex',
         flexDirection: 'column',
