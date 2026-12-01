@@ -14,7 +14,9 @@ import {
   MessageSquareQuote,
   Copy,
   Check,
-  Cpu
+  Cpu,
+  ExternalLink,
+  Image as ImageIcon
 } from 'lucide-react';
 import ConceptDiagram from './ConceptDiagram.jsx';
 import { getSubConceptGuide } from '../data/concepts/index.js';
@@ -178,9 +180,22 @@ export default function SubConceptModal({
 
           {/* 2. Visual Diagram */}
           <section>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <Cpu size={17} color="var(--accent-cyan)" />
-              <h3 style={{ fontSize: '1rem', color: 'var(--accent-cyan-light)' }}>Visual Architecture &amp; Flow</h3>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '10px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Cpu size={16} color="#a1a1aa" />
+                <h3 style={{ fontSize: '0.96rem', color: '#fafafa' }}>Visual Architecture &amp; Flow</h3>
+              </div>
+              <a
+                href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${guide.title || conceptName} ${topic.title} diagram explained`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-secondary"
+                style={{ padding: '4px 10px', fontSize: '0.74rem', textDecoration: 'none' }}
+              >
+                <ImageIcon size={13} />
+                Google Images
+                <ExternalLink size={12} />
+              </a>
             </div>
             <ConceptDiagram
               diagramType={guide.diagramType}

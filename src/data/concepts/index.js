@@ -37,18 +37,46 @@ export const ALL_CONCEPTS = {
   }
 };
 
+function resolveSmartDiagramType(existingType, key, topicTitle) {
+  if (existingType && existingType !== 'default') return existingType;
+  const text = `${key} ${topicTitle}`.toLowerCase();
+
+  if (/async|event loop|thread|process|gil|semaphore|queue|concurrency|lock|race|deadlock|compare-and-set|lease|fencing/.test(text)) return 'async-concurrency';
+  if (/rest|http|api|pagination|versioning|gateway|grpc|service boundary|service discovery|saga|distributed transaction/.test(text)) return 'api-gateway';
+  if (/sql|join|index|query plan|transaction|isolation|pool|migration|normalization|jsonb|redis|replica|partition|cqrs|data retention|data model/.test(text)) return 'database-sql';
+  if (/unit|integration|contract|pytest|mock|property-based|testcontainer|static analysis|linting|type checking|coverage|test report/.test(text)) return 'testing-pyramid';
+  if (/embedding|vector|cosine|dot product|normalization|nearest neighbour|hnsw|ivf|recall\/latency/.test(text)) return 'embeddings-vector';
+  if (/file parsing|ocr|layout-aware|chunk|overlap|table handling|deduplication|ingestion|contextual retrieval/.test(text)) return 'chunking-ingestion';
+  if (/eval|golden|precision|recall|mrr|ndcg|relevance|faithfulness|human review|judge|kappa|agreement|regression|benchmark/.test(text)) return 'evals-triad';
+  if (/langgraph|graph state|nodes|edges|conditional|reducer|cycle|checkpoint|interrupt|resumption|subgraph/.test(text)) return 'langgraph-state';
+  if (/mcp|host|client|server|resource|transport|tool discovery|capability/.test(text)) return 'mcp-protocol';
+  if (/cap theorem|consistency|replication|quorum|leader election|partition/.test(text)) return 'cap-consensus';
+  if (/kafka|topic|offset|consumer group|ordering|delivery semantic|outbox|dead-letter|dlq/.test(text)) return 'kafka-events';
+  if (/docker|image|multi-stage|kubernetes|pod|deployment|service|ingress|config map|probe|requests\/limits|autoscaling|gpu scheduling|node pool|quota|cold start|terraform|gitops|helm|canary|fleet/.test(text)) return 'kubernetes-cluster';
+  if (/metric|log|trace|opentelemetry|otel|red\/use|dashboard|alert|sli|slo|sla|error budget|monitoring|runbook|postmortem|observability/.test(text)) return 'otel-observability';
+  if (/attention|transformer|positional|rope|rmsnorm|neural|loss function|backprop|optimizer|gradient|tensor|autograd|module|dataloader|training loop|gpu placement|mixed precision|matrix|vector/.test(text)) return 'self-attention';
+  if (/quantization|fp8|awq|gptq|gguf|pruning|distillation|sft|fine-tuning|instruction tuning|dataset preparation|overfitting/.test(text)) return 'quantization-sft';
+  if (/rag|retrieval|rerank|bm25|hybrid|citation/.test(text)) return 'rag-pipeline';
+  if (/agent|react|plan-and-execute|supervisor|handoff|specialist|memory|summarization/.test(text)) return 'agent-loop';
+  if (/prompt|token|context|model routing|model registry|model versioning/.test(text)) return 'context-window';
+  if (/security|iam|vpc|subnet|kms|privatelink|audit|pii|injection|sandbox|policy|consent|compliance|risk/.test(text)) return 'security-guardrails';
+  return 'default';
+}
+
 export function getSubConceptGuide(conceptName, topicTitle = '', phaseTitle = '', topicDescription = '') {
   const raw = (conceptName || '').trim();
   const key = raw.toLowerCase();
 
   if (ALL_CONCEPTS[key]) {
-    return ALL_CONCEPTS[key];
+    const entry = ALL_CONCEPTS[key];
+    return { ...entry, diagramType: resolveSmartDiagramType(entry.diagramType, key, topicTitle) };
   }
 
   // Fallback normalized lookup (strip punctuation/extra spaces)
   const normalized = key.replace(/\s+/g, ' ');
   if (ALL_CONCEPTS[normalized]) {
-    return ALL_CONCEPTS[normalized];
+    const entry = ALL_CONCEPTS[normalized];
+    return { ...entry, diagramType: resolveSmartDiagramType(entry.diagramType, normalized, topicTitle) };
   }
 
   // Safe contextual fallback if an unknown concept is ever added to checklist_data.json
